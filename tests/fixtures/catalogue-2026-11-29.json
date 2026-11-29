@@ -1,0 +1,65 @@
+[
+  {
+    "name": "The Locker",
+    "slug": "the-locker",
+    "occasion": "Birthday",
+    "shortDescription": "Their birthday is the combination. Inside the locker are your letters, favorite photos, and a cake made for their birthday wish.",
+    "price": 159
+  },
+  {
+    "name": "The Little Box",
+    "slug": "the-little-box",
+    "occasion": "Birthday",
+    "shortDescription": "A little box, a little knock, and a whole lot of love. A heartwarming experience that brings your favourite memories, people and emotions closer, no matter how far apart you are.",
+    "price": 249
+  },
+  {
+    "name": "The Bloom",
+    "slug": "the-bloom",
+    "occasion": "Love Story",
+    "shortDescription": "Some people enter your life, and somehow, everything feels a little luckier. 🌿",
+    "price": 19
+  },
+  {
+    "name": "The Unfolding",
+    "slug": "the-unfolding",
+    "occasion": "Anniversary",
+    "shortDescription": "Some stories don't happen all at once; they unfold, one little moment at a time, until someone becomes your favourite part of life.",
+    "price": 39
+  },
+  {
+    "name": "The Receipt of Us",
+    "slug": "the-receipt-of-us",
+    "occasion": "Anniversary",
+    "shortDescription": "A receipt for all the love, care, and little pieces of you that have made my world a better place",
+    "price": 199
+  },
+  {
+    "name": "Winter Album",
+    "slug": "winter-album",
+    "occasion": "Anniversary",
+    "shortDescription": "Winter isn't just a season; it's finding warmth in someone's presence when the whole world feels cold.",
+    "price": 299
+  },
+  {
+    "name": "Summer Album",
+    "slug": "summer-album",
+    "occasion": "Birthday",
+    "shortDescription": "Summer isn't just a season; it's the feeling of being surrounded by the people who make life beautiful.",
+    "price": 249
+  },
+  {
+    "name": "Autumn Album — Golden Hours",
+    "slug": "autumn-album-golden-hours",
+    "occasion": "Anniversary",
+    "shortDescription": "Autumn isn't just a season; it's when falling leaves remind us that some things change, while the right kind of love stays.",
+    "price": 299
+  },
+  {
+    "name": "House Of Us",
+    "slug": "house-of-us-3d",
+    "occasion": "Anniversary",
+    "shortDescription": "A little world built around your story.",
+    "price": 399
+  }
+]

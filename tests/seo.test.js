@@ -128,3 +128,19 @@ test('all sitemap entries have the production origin and a modification date', (
     assert.match(entry, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
   }
 });
+
+test('homepage metadata and static featured prices match the dated public catalogue', () => {
+  const rows = JSON.parse(read('tests/fixtures/catalogue-2026-11-29.json'));
+  const home = read('index.html');
+  const title = home.match(/<title>(.*?)<\/title>/)[1].replace('&amp;', '&');
+  const description = home.match(/<meta name="description" content="([^"]+)"/)[1];
+  assert.ok(title.length < 60 && description.length < 155);
+  assert.equal(Number(description.match(/Templates from ₹(\d+)/)[1]), Math.min(...rows.map(row => Number(row.price))));
+  const cards = [...home.matchAll(/data-fallback-slug="([^"]+)"[^>]*>(.*?)<\/article>/gs)];
+  assert.deepEqual(cards.map(card => card[1]), rows.slice(0, 6).map(row => row.slug));
+  for (const [, slug, card] of cards) {
+    assert.ok(card.includes('/templates?preview=' + slug));
+    assert.equal(Number(card.match(/<strong>₹(\d+)<\/strong>/)[1]), Number(rows.find(row => row.slug === slug).price));
+  }
+  for (const slug of ['the-receipt-of-us', 'the-little-box']) assert.ok(rows.some(row => row.slug === slug));
+});

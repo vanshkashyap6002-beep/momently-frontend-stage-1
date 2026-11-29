@@ -290,17 +290,8 @@
           )
           .join("");
 
-    } catch (err) {
-
-      grid.innerHTML = `
-        <p class="field-error">
-          Couldn't load templates right now
-          (${escapeHtml(
-            err.message
-          )}).
-        </p>
-      `;
-
+    } catch {
+      // Keep the static catalogue available when the request fails.
     }
   }
 

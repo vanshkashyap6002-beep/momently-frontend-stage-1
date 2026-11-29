@@ -713,3 +713,7 @@ html:has(.home-drawer[open]) {overflow:hidden}
 .instagram-glyph::after { content:"";width:3px;height:3px;background:currentColor;border-radius:50%;position:absolute;right:2px;top:2px; }
 @media (min-width:861px) and (max-width:1150px) { .nav-links { gap:clamp(.45rem,1vw,1rem); } }
 @media (max-width:420px) { .info-nav { justify-content:space-between; gap:.25rem; } .info-nav .wordmark { margin-right:0; } }
+
+.footer-origin { text-align:center; padding:.75rem 1rem; font-size:.875rem; }
+.footer-origin a { color:var(--color-love); }
+@media (min-width: 861px) { .nav-links a { white-space:nowrap; } }
