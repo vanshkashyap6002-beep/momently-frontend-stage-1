@@ -119,8 +119,9 @@
 <meta property="og:image:alt" content="CHERMO wordmark beside a photograph at a train window">
 <meta name="twitter:image" content="https://www.chermo.in/assets/brand/chermo-share.jpg">
 <meta name="twitter:image:alt" content="CHERMO wordmark beside a photograph at a train window">
+<link rel="stylesheet" href="/css/homepage.css">
 </head>
-<body class="chermo-home">
+<body class="chermo-home pg">
 
   <!-- Decorative introduction; the hero is always available. -->
   <div class="intro-overlay" aria-hidden="true" inert hidden>
@@ -134,7 +135,7 @@
   <!-- Navbar -->
   <header class="navbar">
     <div class="container navbar-inner">
-      <a href="/" class="wordmark">CHERMO</a>
+      <a href="/" class="wordmark brand-lockup"><img src="/assets/brand/chermo-heart.png" width="30" height="30" alt="">CHERMO</a>
       <nav class="nav-links">
         <a href="/">Home</a>
         <a href="/templates">Templates</a>
@@ -171,45 +172,18 @@
   </nav>
   </dialog>
   <!-- Hero -->
-  <section class="hero">
-    <div class="hearts-layer"></div>
-    <div class="bloom-corners">
-      <div class="bloom top-left"></div>
-      <div class="bloom bottom-right"></div>
-    </div>
-    <div class="container hero-inner">
-      <div>
-        <span class="eyebrow">CHERMO</span>
-        <h1 class="hero-title">Every Memory Deserves<br>Its Own Place<br><span class="italic">On The Internet.</span></h1>
-        <p class="hero-subtitle">Make a digital memory gift from the moments only you two remember. Give them a personal memory page to open by link, or make a free Polaroid from a favourite photo.</p>
-        <div class="hero-actions">
-          <a href="/memory-studio/" class="btn btn-primary">Make a free Polaroid →</a>
-          <a href="/templates" class="btn btn-outline">Explore Templates</a>
-        </div>
-      </div>
-      <div class="hero-stack">
-        <div class="hero-card">
-          <img src="/assets/homepage/print-1.webp" alt="Anniversary keepsake photo" width="300" height="225">
-          <p class="hero-card-caption">Happy Anniversary, Love</p>
-        </div>
-        <div class="hero-card">
-          <img src="/assets/homepage/print-2.webp" alt="Best friend keepsake photo" width="300" height="225">
-          <p class="hero-card-caption">To My Best Friend</p>
-        </div>
-        <div class="hero-card">
-          <img src="/assets/homepage/print-3.webp" alt="Proposal keepsake photo" width="300" height="225">
-          <p class="hero-card-caption">Will You Marry Me?</p>
-        </div>
-        <div class="hero-card">
-          <img src="/assets/homepage/print-4.webp" alt="Forever and Always keepsake photo" width="300" height="225">
-          <p class="hero-card-caption">Forever & Always</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <section class="w review-hero"><div class="hearts-layer" aria-hidden="true"></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:96px;align-items:center">
+<div>
+<p class="eye">Digital memory gifts</p>
+<h1 class="h" style="font-size:clamp(48px,6.4vw,88px)">Every memory deserves its own <em style="color:#8A1F36">place on the internet.</em></h1>
+<p class="mut" style="max-width:460px;margin:40px 0 48px;font-size:19px">Make a digital memory gift from the moments only you two remember. Give them a personal memory page to open by link, or make a free Polaroid from a favourite photo.</p>
+<a class="btn" href="/memory-studio/" style="margin-right:12px">Make a free Polaroid</a><a class="btn2" href="#t">Explore templates</a>
+</div>
+<div class="review-prints"><figure><img src="/assets/homepage/print-1.webp" alt=""><figcaption>Anniversary</figcaption></figure><figure><img src="/assets/homepage-design/the-locker.webp" alt=""><figcaption>Birthday</figcaption></figure><figure><img src="/assets/homepage/print-3.webp" alt=""><figcaption>Proposal</figcaption></figure></div></div>
+</section>
 
-  <div class="container">
-      <a class="studio-invite" href="/memory-studio/">
+<section id="s" class="w"><a class="studio-invite" href="/memory-studio/">
         <h2>Memory Studio</h2>
         <span class="studio-invite-art" aria-hidden="true">
           <img class="studio-invite-print first" src="/memory-studio/train-afternoon.webp" alt="" width="180" height="104" loading="lazy">
@@ -217,93 +191,43 @@
           <img class="studio-invite-bow" src="/assets/studio-collections/bows/0.webp" alt="" width="94" height="94" loading="lazy">
         </span>
         <span class="studio-invite-link">Open Memory Studio <span aria-hidden="true">↗</span></span>
-      </a>
-  </div>
+      </a></section>
 
-  <!-- Featured templates -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Templates</span>
-        <h2 class="section-title">Digital keepsakes to make your own</h2>
-        <p class="section-subtitle">Choose a template and personalize it with the details and media you provide.</p>
-      </div>
-      <div class="template-grid" id="featured-templates-grid">
-        <article class="template-card" data-fallback-slug="the-locker"><div class="template-card-body"><p>Birthday</p><h3><a href="/templates?preview=the-locker">The Locker</a></h3><p>Their birthday is the combination. Inside the locker are your letters, favorite photos, and a cake made for their birthday wish.</p><strong>₹159</strong></div></article>
-        <article class="template-card" data-fallback-slug="the-little-box"><a class="template-card-media template-artwork has-artwork" href="/templates?preview=the-little-box" aria-label="Preview the little box"><img src="/assets/template-previews/the-little-box.webp" alt="" width="600" height="450" loading="lazy"></a><div class="template-card-body"><p>Birthday</p><h3><a href="/templates?preview=the-little-box">The Little Box</a></h3><p>A little box, a little knock, and a whole lot of love. A heartwarming experience that brings your favourite memories, people and emotions closer, no matter how far apart you are.</p><strong>₹249</strong></div></article>
-        <article class="template-card" data-fallback-slug="the-bloom"><a class="template-card-media template-artwork has-artwork" href="/templates?preview=the-bloom" aria-label="Preview the bloom"><img src="/assets/template-previews/the-bloom.webp" alt="" width="600" height="450" loading="lazy"></a><div class="template-card-body"><p>Love Story</p><h3><a href="/templates?preview=the-bloom">The Bloom</a></h3><p>Some people enter your life, and somehow, everything feels a little luckier. 🌿</p><strong>₹19</strong></div></article>
-        <article class="template-card" data-fallback-slug="the-unfolding"><a class="template-card-media template-artwork has-artwork" href="/templates?preview=the-unfolding" aria-label="Preview the unfolding"><img src="/assets/template-previews/the-unfolding.webp" alt="" width="600" height="450" loading="lazy"></a><div class="template-card-body"><p>Anniversary</p><h3><a href="/templates?preview=the-unfolding">The Unfolding</a></h3><p>Some stories don&#x27;t happen all at once; they unfold, one little moment at a time, until someone becomes your favourite part of life.</p><strong>₹39</strong></div></article>
-        <article class="template-card" data-fallback-slug="the-receipt-of-us"><a class="template-card-media template-artwork has-artwork" href="/templates?preview=the-receipt-of-us" aria-label="Preview the receipt of us"><img src="/assets/template-previews/the-receipt-of-us.webp" alt="" width="600" height="450" loading="lazy"></a><div class="template-card-body"><p>Anniversary</p><h3><a href="/templates?preview=the-receipt-of-us">The Receipt of Us</a></h3><p>A receipt for all the love, care, and little pieces of you that have made my world a better place</p><strong>₹199</strong></div></article>
-        <article class="template-card" data-fallback-slug="winter-album"><a class="template-card-media template-artwork has-artwork" href="/templates?preview=winter-album" aria-label="Preview winter album"><img src="/assets/template-previews/winter-album.webp" alt="" width="600" height="450" loading="lazy"></a><div class="template-card-body"><p>Anniversary</p><h3><a href="/templates?preview=winter-album">Winter Album</a></h3><p>Winter isn&#x27;t just a season; it&#x27;s finding warmth in someone&#x27;s presence when the whole world feels cold.</p><strong>₹299</strong></div></article>
-      </div>
-      <div class="text-center mt-24">
-        <a href="/templates" class="btn btn-outline">View All Templates</a>
-        <p><a href="/templates?preview=the-receipt-of-us">Discover The Receipt of Us</a> — a personalized thank-you for the little things.</p>
-      </div>
-    </div>
-  </section>
+<section id="t" class="sec"><div class="w">
+<div style="max-width:620px;margin-bottom:96px"><p class="eye">Templates</p><h2 class="h" style="font-size:clamp(40px,5vw,64px)">Digital keepsakes to make your own</h2><p class="mut" style="margin-top:24px">Pick a template, add your story and photos, and share the page by link.</p></div>
+<div class="template-grid grid" id="featured-templates-grid">
+<article class="template-card" data-fallback-slug="the-locker"><a class="template-card-media template-artwork has-artwork" href="/templates?preview=the-locker" aria-label="Preview The Locker"><img src="/assets/homepage-design/the-locker.webp" alt="" width="600" height="450" loading="lazy"></a><div class="template-card-body"><p>Birthday</p><h3><a href="/templates?preview=the-locker">The Locker</a></h3><p>Their birthday is the combination. Inside the locker are your letters, favorite photos, and a cake made for their birthday wish.</p><strong>₹159</strong></div></article>
+<article class="template-card" data-fallback-slug="the-bloom"><a class="template-card-media template-artwork has-artwork" href="/templates?preview=the-bloom" aria-label="Preview the bloom"><img src="/assets/template-previews/the-bloom.webp" alt="" width="600" height="450" loading="lazy"></a><div class="template-card-body"><p>Love Story</p><h3><a href="/templates?preview=the-bloom">The Bloom</a></h3><p>Some people enter your life, and somehow, everything feels a little luckier. 🌿</p><strong>₹19</strong></div></article>
+<article class="template-card" data-fallback-slug="the-receipt-of-us"><a class="template-card-media template-artwork has-artwork" href="/templates?preview=the-receipt-of-us" aria-label="Preview the receipt of us"><img src="/assets/template-previews/the-receipt-of-us.webp" alt="" width="600" height="450" loading="lazy"></a><div class="template-card-body"><p>Anniversary</p><h3><a href="/templates?preview=the-receipt-of-us">The Receipt of Us</a></h3><p>A receipt for all the love, care, and little pieces of you that have made my world a better place</p><strong>₹199</strong></div></article>
+</div>
+<div style="margin-top:96px;text-align:center"><a class="btn2" href="/templates">View all templates</a></div>
+</div></section>
 
-  <!-- How it works -->
-  <section class="section" id="how-it-works" style="background:#fff;">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">How It Works</span>
-        <h2 class="section-title">How does a story become a memory page?</h2>
-      </div>
-      <div class="steps-grid">
-        <div class="step-card">
-          <h3>Choose a template</h3>
-          <p>Pick the design that matches your occasion — birthday, anniversary, proposal, and more.</p>
-        </div>
-        <div class="step-card">
-          <h3>Share your story</h3>
-          <p>A few details, a personal message, and the photos or video you want featured.</p>
-        </div>
-        <div class="step-card">
-          <h3>Personalize your page</h3>
-          <p>CHERMO prepares your page using the template, story, and photos you choose.</p>
-        </div>
-        <div class="step-card">
-          <h3>Get your link</h3>
-          <p>We publish your memory and email you the link, ready to open or share.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+<section id="how-it-works" class="sec" style="background:#F4E3DF"><div class="w">
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:96px;align-items:center">
+<div>
+<p class="eye">How it works</p><h2 class="h" style="font-size:clamp(40px,5vw,64px);margin-bottom:56px">How does a story become a memory page?</h2>
+<div class="st" data-cue="4"><p class="num">1</p><div><h3 class="h">Sign in to CHERMO</h3><p class="mut">Open chermo.in and sign in to start your memory page.</p></div></div>
+<div class="st" data-cue="8"><p class="num">2</p><div><h3 class="h">Choose a template</h3><p class="mut">Preview a design in the marketplace and choose it for your occasion.</p></div></div>
+<div class="st" data-cue="13"><p class="num">3</p><div><h3 class="h">Tell your story</h3><p class="mut">Fill in the personal details, write your message and choose the music.</p></div></div>
+<div class="st" data-cue="19"><p class="num">4</p><div><h3 class="h">Add photos and submit</h3><p class="mut">Upload the photographs you want to include, then submit your details.</p></div></div>
+</div>
+<figure class="film"><video controls playsinline preload="metadata" width="1080" height="1920" aria-label="CHERMO walkthrough with voice-over"><source src="/assets/homepage-design/chermo-steps.mp4#t=0.1" type="video/mp4"><a href="/assets/homepage-design/chermo-steps.mp4">Open the walkthrough</a></video><figcaption id="film-caption">The making of a CHERMO memory page · 27 seconds</figcaption>
+<a class="film-link" href="https://www.instagram.com/reel/DgUNU6YyGwi/?hvrq=NHVtdW1qbTR6aDZq">Watch on Instagram ↗</a></figure>
+</div></div></section>
 
-  <!-- Why choose us -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Why CHERMO</span>
-        <h2 class="section-title">A memory shaped around what matters to you.</h2>
-      </div>
-      <div class="card-grid">
-        <div class="feature-card">
-          <div class="icon">✦</div>
-          <h3>Templates for your occasion</h3>
-          <p>Choose a template for the occasion, then personalize the page with your story and photos.</p>
-        </div>
-        <div class="feature-card">
-          <div class="icon">✎</div>
-          <h3>Your story, your details</h3>
-          <p>Share your story and photos, and CHERMO will personalize the page using the details you provide.</p>
-        </div>
-        <div class="feature-card">
-          <div class="icon">⚿</div>
-          <h3>Your content, used for your memory</h3>
-          <p>Your photos and videos are used to prepare your memory and handled under our <a href="/privacy-policy">Privacy Policy</a>. They are not intended to be public before your memory is published.</p>
-        </div>
-        <div class="feature-card">
-          <div class="icon">♥</div>
-          <h3>A page to share</h3>
-          <p>A shareable page you can send in a text, print on a card, or open on the day itself. Availability may change; see our <a href="/terms">Terms</a>.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="sec" id="why"><div class="w">
+<div class="why-board">
+<h2 class="why-heading h">Why CHERMO?</h2>
+<div class="why-launch" aria-hidden="true"><div class="seal"><img src="/assets/brand/chermo-heart.png" alt=""><span class="pulse"></span></div><span>Why CHERMO?</span></div>
+<div class="why-cards">
+<div class="rule rv"><div class="stk" style="background:#F6D8DD;animation-delay:0s"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A1F36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg></div><h3 class="h" style="font-size:28px">Templates for your occasion</h3><p class="mut">Choose a template for the occasion, then personalize it with your story and photos.</p></div>
+<div class="rule rv"><div class="stk" style="background:#F9E3CF;animation-delay:.5s"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A1F36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 10-10-3-3L5 16z"></path><path d="M14 7l3 3"></path></svg></div><h3 class="h" style="font-size:28px">Your story, your details</h3><p class="mut">Share your story and photos, and CHERMO prepares the page using the details you provide.</p></div>
+<div class="rule rv"><div class="stk" style="background:#DDE6D5;animation-delay:1s"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A1F36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg></div><h3 class="h" style="font-size:28px">Your content, used for your memory</h3><p class="mut">Your photos and videos are used to prepare your memory and handled under our <a href="/privacy-policy">Privacy Policy</a>.</p></div>
+<div class="rule rv"><div class="stk" style="background:#DCE5EC;animation-delay:1.5s"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A1F36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9.5A4 4 0 0112 8a4 4 0 018 1.5C20 15 12 20 12 20z"></path></svg></div><h3 class="h" style="font-size:28px">A page to share</h3><p class="mut">A shareable page you can send on WhatsApp or open on the big day.</p></div>
+</div></div></div></section>
 
-  <section class="section occasion-guide">
+<section class="section occasion-guide">
     <div class="container">
       <h2 class="section-title">Which occasion are you celebrating?</h2>
       <nav class="occasion-links" aria-label="Occasion guides">
@@ -406,5 +330,7 @@
 </footer>
   <script src="js/main.js?v=home-drawer-1"></script>
   <script src="js/templates.js"></script>
+  <script src="/assets/homepage-design/gsap.min.js"></script>
+  <script src="/js/homepage-motion.js"></script>
 </body>
 </html>

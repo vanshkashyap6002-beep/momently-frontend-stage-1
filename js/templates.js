@@ -1,7 +1,7 @@
 /* ============================================================================
    Momently Stage 1 — templates.js
    Renders the read-only template catalog. Used on TWO pages:
-   - index.html:     #featured-templates-grid  (first 6, no filters)
+   - index.html:     #featured-templates-grid  (three featured designs)
    - templates.html: #marketplace-grid + filters sidebar + search + preview modal
 
    Template data comes from:
@@ -39,6 +39,7 @@
   ]);
 
   function capturedPreview(slug) {
+    if (slug === "the-locker") return "/assets/homepage-design/the-locker.webp";
     return capturedDesigns.has(slug) ? `/assets/template-previews/${slug}.webp` : "";
   }
 
@@ -282,9 +283,12 @@
         updatePriceAnswer(min, max);
       }
 
+      const preferred = ["the-locker", "the-bloom", "the-receipt-of-us"];
+      const featured = preferred.map(slug => templates.find(t => t.slug === slug)).filter(Boolean);
+      const remaining = templates.filter(t => !preferred.includes(t.slug));
       grid.innerHTML =
-        templates
-          .slice(0, 6)
+        featured.concat(remaining)
+          .slice(0, 3)
           .map((t) =>
             renderTemplateCard(t)
           )
