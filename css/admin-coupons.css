@@ -1,0 +1,11 @@
+#coupon-panel { margin-bottom:1.5rem; }
+#coupon-panel summary { cursor:pointer; }
+.coupon-manager { padding:1rem clamp(1rem,3vw,2rem); display:grid; gap:.85rem; }
+.coupon-manager form:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem; }
+.coupon-manager form :is(h3,fieldset,div:last-child) { grid-column:1/-1; }
+.coupon-manager label { display:grid; gap:.4rem; }
+.coupon-manager fieldset { padding:1rem; min-width:0; }
+#coupon-choices label { display:flex; align-items:center; flex-wrap:wrap; padding:.4rem 0; }
+#coupon-choices input { width:auto; }
+#coupon-list article { border-top:1px solid #dfd3cf; padding:.8rem 0; }
+#coupon-list button { margin:.35rem .35rem 0 0; }

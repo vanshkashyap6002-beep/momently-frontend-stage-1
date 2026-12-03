@@ -18,6 +18,7 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/brand/chermo-heart.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/admin-coupons.css">
 </head>
 
 <body>
@@ -133,6 +134,27 @@
 
         </div>
 
+
+        <details class="admin-panel" id="coupon-panel">
+          <summary class="admin-panel-header"><strong>Coupons</strong></summary>
+          <div class="coupon-manager">
+            <p>Manage offer schedules in India Standard Time. Checkout integration is pending.</p>
+            <div><button type="button" class="btn btn-outline btn-sm" id="coupon-refresh">Refresh</button>
+              <button type="button" class="btn btn-primary btn-sm" id="coupon-new" disabled>Create coupon</button></div>
+            <p id="coupon-notice" role="status"></p>
+            <div id="coupon-list"></div>
+            <form id="coupon-form" hidden>
+              <h3 id="coupon-heading">Create coupon</h3>
+              <label>Coupon code <input name="code" required maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{2,31}" placeholder="CHERMO20"></label>
+              <label>Discount (%) <input name="percent" type="number" min="1" max="99" step="1" required></label>
+              <label>Starts (IST) <input name="start" type="datetime-local" required></label>
+              <label>Ends (IST) <input name="end" type="datetime-local" required></label>
+              <fieldset><legend>Eligible templates and price preview</legend><div id="coupon-choices"></div></fieldset>
+              <div><button class="btn btn-primary" type="submit">Save schedule</button>
+              <button class="btn btn-outline" id="coupon-cancel" type="button">Cancel</button></div>
+            </form>
+          </div>
+        </details>
 
         <!-- =====================================
              BANNER
@@ -623,5 +645,6 @@
 
   <script src="../js/admin-templates.js"></script>
 
+  <script src="/js/admin-coupons.js"></script>
 </body>
 </html>
