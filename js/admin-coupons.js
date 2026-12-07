@@ -24,7 +24,7 @@
     if (!campaigns.length) list.append(node("p","No coupons yet."));
     for (const c of campaigns) {
       const row = node("article","");
-      row.append(node("strong",c.code + " · " + c.percent + "% · " + status(c)));
+      row.append(node("strong",c.code + " · " + c.percent + "% · " + (c.auto_apply ? "Automatic" : "Code only") + " · " + status(c)));
       row.append(node("p",ist.format(new Date(c.starts_at)) + " – " + ist.format(new Date(c.ends_at)) + " IST"));
       row.append(node("p",templates.filter(t=>c.templates.includes(String(t.id))).map(t=>t.name).join(", ")));
       function button(label, fn) {
@@ -54,6 +54,7 @@
     editing = c; form.reset();
     byId("heading").textContent = c ? "Edit coupon" : "Create coupon";
     fields.code.value = c?.code || "";
+    fields.autoApply.checked = Boolean(c?.auto_apply);
     fields.percent.value = c?.percent ?? "";
     fields.start.value = c ? datetimeInput(c.starts_at) : "";
     fields.end.value = c ? datetimeInput(c.ends_at) : "";
@@ -97,7 +98,7 @@
       notice("Select at least one template and set the end after the start."); return;
     }
     const id = editing?.id;
-    const body = {code:fields.code.value,percent:fields.percent.valueAsNumber,startsAt,endsAt,templates:selected,revision:editing?.revision};
+    const body = {autoApply:fields.autoApply.checked,code:fields.code.value,percent:fields.percent.valueAsNumber,startsAt,endsAt,templates:selected,revision:editing?.revision};
     run(async()=>{
       await apiFetch(id ? endpoint+"/"+id : endpoint,{method:id?"PUT":"POST",body});
       form.hidden=true; await load(); notice("Schedule saved.");

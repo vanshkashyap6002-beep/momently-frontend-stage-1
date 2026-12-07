@@ -1,0 +1,6 @@
+.checkout-offers { margin:1rem 0; padding:1rem; border:1px solid #dbcdc9; border-radius:1rem; background:#fffaf6; text-align:left; }
+.checkout-offers p { margin:.5rem 0; }
+.checkout-offers form:not([hidden]) { display:flex; align-items:end; gap:.5rem; flex-wrap:wrap; }
+.checkout-offers label { display:grid; gap:.3rem; flex:1; min-width:0; }
+.checkout-offers input { width:100%; padding:.65rem; border:1px solid #bba7a6; border-radius:.5rem; }
+.checkout-offers [data-refresh] { color:#79243a; text-decoration:underline; background:none; border:0; cursor:pointer; }

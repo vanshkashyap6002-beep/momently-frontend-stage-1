@@ -21,7 +21,7 @@
   function resetButton() {
     const btn = document.getElementById("pay-btn");
     btn.disabled = false;
-    btn.innerHTML = "Pay Now";
+    btn.textContent = "Pay " + formatCurrency(window.checkoutOffers.payable / 100);
   }
 
   function setButtonBusy(label) {
@@ -36,7 +36,7 @@
     try {
       const { keyId, razorpayOrderId, amount, currency } = await apiFetch("/api/payment/create-order", {
         method: "POST",
-        body: { orderId },
+        body: { orderId, expectedPaise: window.checkoutOffers.payable },
       });
 
       if (typeof Razorpay === "undefined") {
@@ -87,10 +87,11 @@
       rzp.open();
       setStatus("");
       resetButton();
-      document.getElementById("pay-btn").textContent = "Pay Now";
+
     } catch (err) {
       setStatus(err.message, "error");
-      resetButton();
+      if (err.status === 409) await window.checkoutOffers.refresh(orderId);
+      else resetButton();
     }
   }
 
@@ -118,11 +119,11 @@
       }
 
       document.getElementById("pay-title").textContent = o.memoryTitle || "Your CHERMO memory";
-      document.getElementById("pay-amount").textContent = formatCurrency(o.amount);
+
       document.getElementById("pay-subtitle").textContent = o.recipientName ? `For ${o.recipientName}` : "";
 
       const btn = document.getElementById("pay-btn");
-      btn.disabled = false;
+      await window.checkoutOffers.refresh(orderId);
       btn.addEventListener("click", () => startPayment(orderId));
     } catch (err) {
       document.getElementById("pay-title").textContent = "Couldn't load this order";

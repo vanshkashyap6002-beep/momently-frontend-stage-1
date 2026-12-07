@@ -111,7 +111,7 @@
           </span>
 
           <span class="template-price">
-            ${formatCurrency(t.price || 0)}
+            ${t.offerPercent ? `<del>${formatCurrency(t.price)}</del> <strong>${formatCurrency(t.price*(100-t.offerPercent)/100)}</strong> · ${Number(t.offerPercent)}% off` : formatCurrency(t.price || 0)}
           </span>
           ${previewUrl ? `<a class="template-design-link" href="${previewUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">
             <span class="visually-hidden">Preview ${escapeHtml(t.name)} design (opens in a new tab)</span>
@@ -638,10 +638,9 @@
 
     if (price) {
 
-      price.textContent =
-        formatCurrency(
-          template.price || 0
-        );
+      price.textContent = template.offerPercent
+        ? formatCurrency(template.price * (100-template.offerPercent)/100) + " · " + template.offerPercent + "% off " + formatCurrency(template.price)
+        : formatCurrency(template.price || 0);
     }
 
 

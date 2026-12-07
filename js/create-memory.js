@@ -40,7 +40,7 @@
       window.MomentlyUpload.init(order.id);
       uploadInitialized = true;
     }
-    if (n === 3) renderSummary();
+    if (n === 3) { renderSummary(); window.checkoutOffers.refresh(order.id); }
     document.querySelector(".step-panel.active h2").focus();
   }
 
@@ -57,7 +57,7 @@
       <button type="button" class="btn btn-ghost btn-sm" data-edit="1">Edit message</button>
       <div class="upload-previews">${window.MomentlyUpload.previewMarkup()}</div>
       <button type="button" class="btn btn-ghost btn-sm" data-edit="2">Edit photos</button>
-      <div class="summary-total"><span>Total</span><span>${formatCurrency(order.amount ?? template.price)}</span></div>
+
     `;
   }
 

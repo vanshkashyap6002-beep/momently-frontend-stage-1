@@ -10,6 +10,7 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/brand/chermo-heart.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/checkout-offers.css">
 </head>
 <body>
 
@@ -87,6 +88,16 @@
       <h2 tabindex="-1">Order summary</h2>
       <p class="step-desc">Check the details, then head to payment.</p>
       <div id="summary-content"></div>
+      <section class="checkout-offers" id="checkout-offers" aria-label="Offers and coupons">
+        <h3>Offers &amp; coupons</h3>
+        <p>Template price <span data-original></span></p>
+        <p data-discount></p>
+        <form><label>Have a coupon code? <input name="code" placeholder="Enter code" maxlength="32" required autocomplete="off"></label>
+          <button type="submit" class="btn btn-outline btn-sm">Apply</button></form>
+        <p role="status" aria-live="polite"></p>
+        <button type="button" data-refresh>Refresh offers</button>
+        <p class="summary-total"><strong>Total</strong> <strong data-total></strong></p>
+      </section>
       <div class="step-nav">
         <button type="button" class="btn btn-ghost" data-step-prev>← Back</button>
         <button type="button" class="btn btn-primary" id="proceed-payment">Proceed to Payment →</button>
@@ -96,6 +107,7 @@
 
   <script src="js/main.js"></script>
   <script src="js/upload.js"></script>
+  <script src="js/checkout-offers.js"></script>
   <script src="js/create-memory.js"></script>
   <footer class="legal-mini-footer">
     <nav class="legal-footer-links" aria-label="Legal policies">

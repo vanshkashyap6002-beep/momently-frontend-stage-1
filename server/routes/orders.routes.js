@@ -41,7 +41,7 @@ function toPublicOrder(row) {
     personalMessage: row.personal_message,
     status: row.status,
     paymentStatus: row.payment_status,
-    amount: row.amount,
+    amount: row.locked_amount_paise == null ? row.amount : Number(row.locked_amount_paise) / 100,
     memorySlug: row.memory_slug,
     createdAt: row.created_at,
   };
