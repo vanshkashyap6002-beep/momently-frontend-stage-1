@@ -33,12 +33,14 @@
   async function startPayment(orderId) {
     setStatus("Starting payment…");
     setButtonBusy("Starting…");
+    window.checkoutOffers.setBusy(true);
     try {
       const { keyId, razorpayOrderId, amount, currency } = await apiFetch("/api/payment/create-order", {
         method: "POST",
         body: { orderId, expectedPaise: window.checkoutOffers.payable },
       });
 
+      window.checkoutOffers.lock();
       if (typeof Razorpay === "undefined") {
         setStatus("Payment couldn't load. Check your connection and refresh the page.", "error");
         resetButton();
@@ -90,8 +92,8 @@
 
     } catch (err) {
       setStatus(err.message, "error");
-      if (err.status === 409) await window.checkoutOffers.refresh(orderId);
-      else resetButton();
+      window.checkoutOffers.setBusy(false);
+      await window.checkoutOffers.refresh(orderId);
     }
   }
 
