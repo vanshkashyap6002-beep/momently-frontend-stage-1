@@ -293,6 +293,7 @@
             renderTemplateCard(t)
           )
           .join("");
+      grid.dispatchEvent(new CustomEvent("chermo:catalogue", { detail: templates }));
 
     } catch {
       // Keep the static catalogue available when the request fails.
