@@ -1,7 +1,10 @@
 // Run node scripts/build-templates.mjs from the repository root after updating data/templates.json.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
-const rows = JSON.parse(read('data/templates.json'));
+export function generateCatalogue(rows, out = '.') {
+const live = out !== '.';
 const host = 'https://www.chermo.in';
 const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const seen = new Set();
@@ -13,14 +16,15 @@ for (const t of rows) {
   const path = '/templates/' + slug;
   const url = host + path;
   const image = t.localImage || t.previewImageUrl;
+  const imageUrl = escape(new URL(image,host).href);
   const alt = name + ' — ' + occasion + ' digital memory page preview';
   const img = `<img src="${escape(image)}" alt="${escape(alt)}" width="600" height="450" loading="lazy">`;
   cards.push(`<a class="template-card" href="${path}">
   <div class="template-card-media">${img}<span class="template-price">₹${price}</span></div>
   <div class="template-card-body"><h3>${escape(name)}</h3><p>${escape(t.summary)}</p></div>
 </a>`);
-  const title = escape(name + ' | CHERMO ' + (occasion === 'Christmas Edition' ? 'Christmas' : occasion));
-  const meta = escape(t.summary + ' ' + t.invite);
+  const title = escape(t.pageTitle || name + ' | CHERMO ' + (occasion === 'Christmas Edition' ? 'Christmas' : occasion));
+  const meta = escape(t.meta || t.summary + ' ' + t.invite);
   const paragraphs = [];
   let count = 0;
   for (const sentence of description.trim().split(/(?<=[.!?])\s+|\n+/)) {
@@ -29,13 +33,13 @@ for (const t of rows) {
     count += sentence.split(/\s+/).length;
   }
   const schema = { '@context':'https://schema.org', '@graph':[
-    { '@type':'Product', name, description:t.summary, image:host+image, url,
+    { '@type':'Product', name, description:t.summary, image:new URL(image,host).href, url,
       offers:{ '@type':'Offer', priceCurrency:'INR', price, availability:'https://schema.org/InStock', url } },
     { '@type':'BreadcrumbList', itemListElement:[['Home','/'],['Templates','/templates'],[name,path]]
       .map(([name,route],i)=>({ '@type':'ListItem', position:i+1, name, item:host+route })) }
   ]};
-  mkdirSync('.'+path,{recursive:true});
-  writeFileSync('.'+path+'/index.html', `<!doctype html>
+  mkdirSync(join(out,path),{recursive:true});
+  writeFileSync(join(out,path,'index.html'), `<!doctype html>
 <html lang="en-IN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
@@ -48,12 +52,12 @@ for (const t of rows) {
 <meta property="og:site_name" content="CHERMO">
 <meta property="og:url" content="${url}">
 <meta property="og:description" content="${meta}">
-<meta property="og:image" content="${host+image}">
+<meta property="og:image" content="${imageUrl}">
 <meta property="og:image:alt" content="${escape(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${meta}">
-<meta name="twitter:image" content="${host+image}">
+<meta name="twitter:image" content="${imageUrl}">
 <meta name="twitter:image:alt" content="${escape(alt)}">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 <script src="/js/analytics-config.js" defer></script>
@@ -74,14 +78,21 @@ ${[paragraphs.slice(0,Math.ceil(paragraphs.length/2)).join(' '),paragraphs.slice
 }
 const marker = /<!-- TEMPLATES:START -->[\s\S]*?<!-- TEMPLATES:END -->/;
 const html = read('templates.html');
-if (!cards.length || !marker.test(html)) throw Error('Missing catalogue or markers');
-writeFileSync('templates.html',html.replace(marker,()=>`<!-- TEMPLATES:START -->
+if ((!live && !cards.length) || !marker.test(html)) throw Error('Missing catalogue or markers');
+if (!cards.length) cards.push('<p>No templates are available right now.</p>');
+writeFileSync(join(out,'templates.html'),html.replace(marker,()=>`<!-- TEMPLATES:START -->
 ${cards.join('\n')}
 <script type="application/json" id="catalogue-data">${JSON.stringify(rows).replaceAll('<','\\u003c')}</script>
 <!-- TEMPLATES:END -->`));
-const xml = read('sitemap.xml');
+const xml = read('sitemap.xml').replace(/(<loc>https:\/\/www\.chermo\.in\/(?:templates)?<\/loc><lastmod>)[^<]+/g,
+  (date,prefix) => live ? prefix + new Date().toISOString().slice(0,10) : date);
 const entries = rows.map(({slug})=>{
   const loc = '<loc>'+host+'/templates/'+slug+'</loc>';
-  return xml.split('\n').find(line=>line.includes(loc)) || '  <url>'+loc+'<lastmod>'+new Date().toISOString().slice(0,10)+'</lastmod></url>';
+  return !live && xml.split('\n').find(line=>line.includes(loc)) || '  <url>'+loc+'<lastmod>'+new Date().toISOString().slice(0,10)+'</lastmod></url>';
 });
-writeFileSync('sitemap.xml',xml.replace(/^ .*<loc>https:\/\/www\.chermo\.in\/templates\/.*\n/gm,'').replace('</urlset>',entries.join('\n')+'\n</urlset>'));
+writeFileSync(join(out,'sitemap.xml'),xml.replace(/^ .*<loc>https:\/\/www\.chermo\.in\/templates\/.*\n/gm,'').replace('</urlset>',entries.join('\n')+'\n</urlset>'));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  generateCatalogue(JSON.parse(read('data/templates.json')));
+}

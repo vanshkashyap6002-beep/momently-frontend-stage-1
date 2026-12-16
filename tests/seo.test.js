@@ -117,7 +117,7 @@ function deploymentSources(dir = '') {
 test('public sources contain no editorial placeholders and every inline JSON-LD block parses', () => {
   for (const name of deploymentSources()) {
     // This vendored library contains bracketed JS expressions such as [M].
-    if (name === path.join('assets', 'homepage-design', 'gsap.min.js')) continue;
+    if (['', 'public-dist'].some(base => name === path.join(base, 'assets', 'homepage-design', 'gsap.min.js'))) continue;
     const source = read(name);
     // GA measurement-ID validation uses an alphanumeric regex character class.
     const text = name.endsWith('.js') ? source.replaceAll('[A-Z0-9]', '') : source;

@@ -33,7 +33,7 @@ const {
       const url = new URL(artwork.value.trim());
       if (url.protocol !== "https:" || url.username || url.password) throw new Error();
       artwork.setCustomValidity("Wait for the image preview.");
-      artworkStatus.textContent = "Loading artwork�";
+      artworkStatus.textContent = "Loading artwork�";
       preview.src = url.href;
       await preview.decode();
       if (current !== version) return;
@@ -95,6 +95,76 @@ const {
   // --------------------------------------------------
   // Notifications
   // --------------------------------------------------
+
+  const publishPanel = document.getElementById("catalogue-publication");
+  const publishText = document.getElementById("catalogue-publication-status");
+  const retryPublish = document.getElementById("catalogue-retry");
+  let versionCheck = 0;
+  let poll;
+  const deployRoute = "/api/templates/admin/deployment";
+
+  function trackPublication(deployment) {
+    if (!publishPanel) return;
+    const current = ++versionCheck;
+    clearTimeout(poll);
+    publishPanel.hidden = false;
+    const describe = (message, retry = false) => {
+      publishText.textContent = message;
+      retryPublish.hidden = !retry;
+    };
+    const phase = deployment?.state;
+    if (!phase || phase === "unconfigured" || phase === "invalid") {
+      describe("Automatic publishing is not connected. Check the Render deployment hook.");
+      return;
+    }
+    const started = Date.now();
+    async function check(status) {
+      if (current !== versionCheck) return;
+      if (status === "failed") {
+        describe("The deployment request failed. Saved templates are safe.", true);
+        return;
+      }
+      const busy = ["queued","retrying","sending"].includes(status);
+      describe(busy ? "Catalogue update queued…" : "Checking the published catalogue…");
+      try {
+        const bytes = new TextEncoder().encode(window.catalogueVersionInput(state.templates));
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        const expected = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
+        const response = await fetch("/catalogue-version.json", { cache: "no-store", signal: AbortSignal.timeout(8000) });
+        const actual = response.ok && (await response.json()).version;
+        if (current !== versionCheck) return;
+        if (actual === expected) {
+          describe("Published catalogue matches your enabled templates.");
+          return;
+        }
+      } catch { /* A temporary network error must never make a save look unsuccessful. */ }
+      if (current !== versionCheck) return;
+      if (Date.now() - started > 240000 || status === "idle") {
+        describe("Publication could not be confirmed. Check Vercel before retrying.", true);
+        return;
+      }
+      describe(busy ? "Waiting for the deployment request…" : "Deployment requested. Waiting for the updated pages…");
+      poll = setTimeout(async () => {
+        let next = status;
+        if (busy) {
+          try { next = (await apiFetch(deployRoute)).state; } catch { /* retry */ }
+        }
+        check(next);
+      }, busy ? 5000 : 12000);
+    }
+    check(phase);
+  }
+
+  retryPublish?.addEventListener("click", async () => {
+    retryPublish.disabled = true;
+    try {
+      trackPublication(await apiFetch(deployRoute, { method:"POST", body:{} }));
+    } catch {
+      publishText.textContent = "Could not request a rebuild. Please try again.";
+    } finally {
+      retryPublish.disabled = false;
+    }
+  });
 
   function showBanner(message, type = "error") {
     if (!templateBanner) {
@@ -247,8 +317,8 @@ const {
   // --------------------------------------------------
 
   function validateTemplate(data) {
-    if (!data.slug) {
-      return "Template slug is required.";
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.slug) || data.slug === "admin" || data.slug.length > 120) {
+      return "Use lowercase letters, numbers and single hyphens in the slug, e.g. birthday-box. The slug admin is reserved.";
     }
 
     if (!data.name) {
@@ -668,6 +738,7 @@ const {
           : [];
 
       renderTemplates();
+      trackPublication(data.deployment);
 
     } catch (error) {
       console.error(
@@ -787,6 +858,7 @@ const {
       }
 
       renderTemplates();
+      trackPublication(result.deployment);
       closeModal();
 
     } catch (error) {
@@ -859,6 +931,7 @@ const {
         );
 
       renderTemplates();
+      trackPublication(result.deployment);
 
       showBanner(
         nextState

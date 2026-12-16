@@ -163,10 +163,16 @@
              ===================================== -->
 
         <div
+          role="status"
           id="template-banner"
           class="form-banner"
           hidden
         ></div>
+        <div class="admin-panel" id="catalogue-publication" hidden>
+          <strong>Website publishing</strong>
+          <p id="catalogue-publication-status" role="status"></p>
+          <button type="button" class="btn btn-outline btn-sm" id="catalogue-retry" hidden>Retry publishing</button>
+        </div>
 
 
         <!-- =====================================
@@ -645,6 +651,7 @@
 
   <script src="../js/admin.js"></script>
 
+  <script src="../js/catalogue-version.js"></script>
   <script src="../js/admin-templates.js"></script>
 
   <script src="/js/admin-coupons.js"></script>

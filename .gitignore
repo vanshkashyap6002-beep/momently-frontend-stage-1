@@ -16,3 +16,4 @@ server/uploads/*
 *.log
 
 .uploads
+/public-dist/

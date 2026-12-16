@@ -120,7 +120,7 @@
   }
   // Keep the same three fallback links as the homepage if the catalogue is offline.
   const fallback=Array.from(document.querySelectorAll('[data-fallback-slug]'),node=>({
-    slug:node.dataset.fallbackSlug,name:node.querySelector('h3').textContent
+    slug:node.dataset.fallbackSlug,name:node.querySelector('h3').textContent,previewImageUrl:node.querySelector('img')?.src
   }))
   hangTemplates(fallback)
   find('#featured-templates-grid').addEventListener('chermo:catalogue',event=>{
