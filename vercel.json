@@ -73,6 +73,10 @@
       "destination": "/terms.html"
     },
     {
+      "source": "/templates/:slug",
+      "destination": "/templates/:slug/index.html"
+    },
+    {
       "source": "/memory/:slug",
       "destination": "/memory/memory.html"
     }

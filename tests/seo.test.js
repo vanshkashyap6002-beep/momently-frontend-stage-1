@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const catalogue = JSON.parse(read('data/templates.json'));
 const publicPages = ['index.html', 'templates.html', 'privacy-policy.html', 'terms.html', 'refund-policy.html', 'cookie-policy.html'];
 test('public metadata and sitemap agree on www host and existing pages', () => {
   const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
@@ -15,7 +16,7 @@ test('public metadata and sitemap agree on www host and existing pages', () => {
     assert.ok(urls.includes(url));
     assert.ok(read(route.endsWith(".html") ? route : route + ".html").includes('rel="canonical" href="' + url + '"'));
   }
-  assert.equal(urls.length, publicPages.length + landingPages.length + guides.length);
+  assert.equal(urls.length, publicPages.length + landingPages.length + guides.length + catalogue.length);
   assert.equal(new Set(urls).size, urls.length);
   for (const slug of landingPages) {
     const url = `https://www.chermo.in/${slug}/`;
@@ -88,7 +89,7 @@ test('legal-page analytics requires consent and sanitizes URL without duplicate 
 });
 
 function deploymentSources(dir = '') {
-  const internal = new Set(['server', 'docs', 'tests', 'node_modules']);
+  const internal = new Set(['server', 'test-chermo-v2', 'docs', 'tests', 'node_modules']);
   return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(entry => {
     if (entry.name.startsWith('.') || internal.has(entry.name)) return [];
     const name = path.join(dir, entry.name);
@@ -124,7 +125,7 @@ test('six visible FAQ answers match structured data in reading order', () => {
 
 test('all sitemap entries have the production origin and a modification date', () => {
   const entries = [...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)];
-  assert.equal(entries.length, 15);
+  assert.equal(entries.length, 15 + catalogue.length);
   for (const [, entry] of entries) {
     assert.equal(new URL(entry.match(/<loc>(.*?)<\/loc>/)[1]).origin, 'https://www.chermo.in');
     assert.match(entry, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
@@ -145,4 +146,18 @@ test('homepage metadata and static featured prices match the dated public catalo
     assert.equal(Number(card.match(/<strong>₹(\d+)<\/strong>/)[1]), Number(rows.find(row => row.slug === slug).price));
   }
   for (const slug of ['the-receipt-of-us', 'the-little-box']) assert.ok(rows.some(row => row.slug === slug));
+});
+
+test('snapshot matches visible prices, detail links and offers', () => {
+  const grid = read('templates.html').split('<!-- TEMPLATES:START -->')[1].split('<script')[0];
+  for (const {slug, price, name} of catalogue) {
+    const route = '/templates/' + slug;
+    const card = grid.split('href="' + route + '"')[1]?.split('</a>')[0];
+    assert.ok(card?.includes(name), slug);
+    assert.equal(Number(card.match(/template-price">₹([\d.]+)</)[1]), price);
+    const page = read(route.slice(1) + '/index.html');
+    assert.ok(page.includes('href="/create-memory?template=' + slug + '"'));
+    assert.ok(read('sitemap.xml').includes('<loc>https://www.chermo.in' + route + '</loc>'));
+    assert.equal(JSON.parse(page.match(/ld\+json">(.+?)<\/script>/)[1])['@graph'][0].offers.price, price);
+  }
 });

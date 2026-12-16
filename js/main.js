@@ -21,9 +21,10 @@
    * FormData instance as `body` for file uploads — the browser sets the
    * correct multipart Content-Type header itself, so we deliberately don't
    * override it in that case. */
-  async function apiFetch(path, { method = "GET", body, headers = {} } = {}) {
+  async function apiFetch(path, { method = "GET", body, signal, headers = {} } = {}) {
     const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
     const res = await fetch(apiUrl(path), {
+    signal,
     method,
     credentials: "include",
     headers: isFormData ? headers : { "Content-Type": "application/json", ...headers },

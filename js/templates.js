@@ -18,6 +18,7 @@
     currentUser
   } = window.Momently;
 
+  const snapshot = JSON.parse(document.getElementById("catalogue-data")?.textContent || "[]");
   let previewTrigger = null;
 
   function closePreview(modal) {
@@ -39,6 +40,7 @@
   ]);
 
   function capturedPreview(slug) {
+    if (slug === "the-gift-you-almost-forgot") return "/assets/template-previews/christmas.webp";
     if (slug === "the-locker") return "/assets/homepage-design/the-locker.webp";
     return capturedDesigns.has(slug) ? `/assets/template-previews/${slug}.webp` : "";
   }
@@ -122,7 +124,7 @@
         <div class="template-card-body">
 
           <h3>
-            ${escapeHtml(t.name || "")}
+            ${showPreview && snapshot.some(row => row.slug === t.slug) ? `<a href="/templates/${encodeURIComponent(t.slug)}">${escapeHtml(t.name)}</a>` : escapeHtml(t.name || "")}
           </h3>
 
           <p class="template-card-meta">
@@ -851,6 +853,7 @@
 
 
     initMarketplacePreviewModal();
+    allTemplates = snapshot;
 
 
     // --------------------------------------------------------------
@@ -907,20 +910,12 @@
     // Load templates
     // --------------------------------------------------------------
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
     try {
-
-      const { templates } =
-        await apiFetch(
-          "/api/templates"
-        );
-
-
-      allTemplates =
-        Array.isArray(
-          templates
-        )
-          ? templates
-          : [];
+      const { templates } = await apiFetch("/api/templates", { signal: controller.signal });
+      if (!Array.isArray(templates) || !templates.length) throw Error("No catalogue returned");
+      allTemplates = templates;
       const products = allTemplates.filter(t => t.name && t.slug &&
         (typeof t.price === "number" || (typeof t.price === "string" && t.price.trim())) &&
         Number.isFinite(Number(t.price)) && Number(t.price) >= 0).map(t => ({
@@ -940,29 +935,17 @@
       renderOccasionFilters();
 
       renderMarketplaceGrid();
-      const previewSlug = new URLSearchParams(location.search).get("preview");
-      if (previewSlug) {
-        const trigger = Array.from(grid.querySelectorAll("[data-preview-template]"))
-          .find(button => button.dataset.previewTemplate === previewSlug);
-        if (trigger) openPreview(previewSlug, trigger);
-      }
-
-    } catch (err) {
-
-      console.error(
-        "Marketplace templates error:",
-        err
-      );
-
-
-      grid.innerHTML = `
-        <p class="field-error">
-          Couldn't load templates right now
-          (${escapeHtml(
-            err.message
-          )}).
-        </p>
-      `;
+    } catch {
+      document.getElementById("template-count").textContent = "Showing saved templates. Confirm current prices at checkout.";
+      renderOccasionFilters();
+    } finally {
+      clearTimeout(timer);
+    }
+    const slug = new URLSearchParams(location.search).get("preview");
+    if (slug && allTemplates.some(t => t.slug === slug)) {
+      const trigger = Array.from(grid.querySelectorAll("[data-preview-template]"))
+        .find(button => button.dataset.previewTemplate === slug);
+      openPreview(slug, trigger || grid.querySelector("a"));
     }
   }
 
