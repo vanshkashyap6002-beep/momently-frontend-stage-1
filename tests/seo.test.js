@@ -9,7 +9,7 @@ const catalogue = JSON.parse(read('data/templates.json'));
 const publicPages = ['index.html', 'templates.html', 'privacy-policy.html', 'terms.html', 'refund-policy.html', 'cookie-policy.html'];
 test('public metadata and sitemap agree on www host and existing pages', () => {
   const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-  const landingPages = ['updates', 'memory-studio', 'blog/make-a-personalised-digital-gift'];
+  const landingPages = ['memory-studio/camera','memory-studio/collage','memory-studio/photobooth','updates', 'memory-studio', 'blog/make-a-personalised-digital-gift'];
   const guides = ["about.html", "contact.html", "anniversary-memory-page", "proposal-page", "birthday-memory-page", "best-friend-memory-page"];
   for (const route of guides) {
     const url = "https://www.chermo.in/" + route;
@@ -125,7 +125,7 @@ test('six visible FAQ answers match structured data in reading order', () => {
 
 test('all sitemap entries have the production origin and a modification date', () => {
   const entries = [...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)];
-  assert.equal(entries.length, 15 + catalogue.length);
+  assert.equal(entries.length, 18 + catalogue.length);
   for (const [, entry] of entries) {
     assert.equal(new URL(entry.match(/<loc>(.*?)<\/loc>/)[1]).origin, 'https://www.chermo.in');
     assert.match(entry, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
@@ -159,5 +159,13 @@ test('snapshot matches visible prices, detail links and offers', () => {
     assert.ok(page.includes('href="/create-memory?template=' + slug + '"'));
     assert.ok(read('sitemap.xml').includes('<loc>https://www.chermo.in' + route + '</loc>'));
     assert.equal(JSON.parse(page.match(/ld\+json">(.+?)<\/script>/)[1])['@graph'][0].offers.price, price);
+  }
+});
+
+test('Studio editing and preview states stay out of search', () => {
+  for (const tool of ['editor','preview']) {
+    const dir = 'memory-studio/' + tool + '/';
+    assert.ok(read(dir+'index.html').includes('content="noindex, follow"'));
+    assert.ok(!read('sitemap.xml').includes('/'+dir));
   }
 });
