@@ -16,8 +16,18 @@ test('new templates produce public pages, accurate offers and a matching version
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const out = path.join(dir,'site');
   const rows=[{...example,adminNote:'private value'}];
-  build(rows,out);
+  const original = process.env.VERCEL_GIT_COMMIT_SHA;
+  const sha = 'f'.repeat(40);
+  try {
+    process.env.VERCEL_GIT_COMMIT_SHA = sha;
+    build(rows,out);
+  } finally {
+    if (original === undefined) delete process.env.VERCEL_GIT_COMMIT_SHA;
+    else process.env.VERCEL_GIT_COMMIT_SHA = original;
+  }
   const read = name => fs.readFileSync(path.join(out,name),'utf8');
+  const {waitForRelease} = await import('../scripts/submit-sitemap.mjs');
+  assert.ok(await waitForRelease(sha, async () => new Response(read('sitemap.xml')), async () => {}, 1));
   const site = read('templates.html');
   assert.match(site,/href="\/templates\/snow-letter"/);
   assert.doesNotMatch(site,/private value|\/templates\/the-locker/);

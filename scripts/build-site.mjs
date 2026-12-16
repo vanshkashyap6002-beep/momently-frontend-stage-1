@@ -103,6 +103,12 @@ export function build(raw, out = 'public-dist') {
   for (const name of [...pages,'admin','assets','blog','css','js','memory','memory-studio','updates',
       'favicon.ico','robots.txt','llms.txt']) cpSync(name, join(out,name),{recursive:true});
   generateCatalogue(rows, out);
+  // Let the main-branch workflow verify this exact build on the production domain.
+  const commit = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (commit && /^[a-f0-9]{40}$/.test(commit)) {
+    const sitemap = join(out, 'sitemap.xml');
+    writeFileSync(sitemap, read(sitemap).replace('</urlset>', '  <!-- release:' + commit + ' -->\n</urlset>'));
+  }
   const active = new Set(rows.map(t=>t.slug));
   for (const name of [...pages,'blog/personalised-christmas-gift-ideas-india/index.html']) {
     const path = join(out,name);
