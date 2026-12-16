@@ -57,7 +57,7 @@ for (const t of rows) {
 <meta name="twitter:image:alt" content="${escape(alt)}">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 </head><body>
-<header class="container"><nav class="navbar-inner"><a class="logo" href="/">CHERMO</a><a href="/templates">All templates</a></nav></header>
+<header class="container"><nav class="navbar-inner"><a class="logo" href="/">CHERMO</a><a href="/templates">All templates</a><a href="/blog/">Blog</a></nav></header>
 <main class="container section" style="max-width:780px">
 <p class="eyebrow">${escape(occasion)}</p><h1 class="section-title">${escape(name)}</h1>
 <p class="section-subtitle">${escape(t.summary)}</p>
@@ -67,6 +67,7 @@ ${img.replace('loading="lazy"', 'style="width:100%;height:auto;margin:1.5rem aut
 ${[paragraphs.slice(0,Math.ceil(paragraphs.length/2)).join(' '),paragraphs.slice(Math.ceil(paragraphs.length/2)).join(' '),t.tip].filter(Boolean).map(p=>'<p style="margin:1.2rem 0;line-height:1.75">'+escape(p)+'</p>').join('\n')}
 <a class="btn btn-outline" href="/${t.guide}">${escape(t.guideLabel)}</a>
 </main>
+<footer class="legal-mini-footer"><div class="footer-col occasion-directory"><h5>Occasions</h5><ul><li><a href="/anniversary-memory-page">Anniversary</a></li><li><a href="/proposal-page">Proposal</a></li><li><a href="/birthday-memory-page">Birthday</a></li><li><a href="/best-friend-memory-page">Best friend</a></li><li><a href="/blog/">Blog</a></li></ul></div></footer>
 </body></html>\n`);
 }
 const marker = /<!-- TEMPLATES:START -->[\s\S]*?<!-- TEMPLATES:END -->/;

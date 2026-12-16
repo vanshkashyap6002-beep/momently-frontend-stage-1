@@ -717,3 +717,11 @@ html:has(.home-drawer[open]) {overflow:hidden}
 .footer-origin { text-align:center; padding:.75rem 1rem; font-size:.875rem; }
 .footer-origin a { color:var(--color-love); }
 @media (min-width: 861px) { .nav-links a { white-space:nowrap; } }
+
+/* Occasion directory shared by the catalogue, guides and Studio. */
+.occasion-directory { text-align:left; min-width:0; }
+.occasion-directory ul { list-style:none; padding:0; }
+footer:not(.footer) .occasion-directory { max-width:1100px; margin:1.5rem auto; padding:0 1rem; }
+footer:not(.footer) .occasion-directory ul { display:flex; gap:.5rem 1.25rem; flex-wrap:wrap; }
+@media(min-width:901px){ .footer .footer-grid{grid-template-columns:1.6fr repeat(5,minmax(0,1fr));gap:clamp(16px,2vw,32px)} }
+@media(min-width:861px) and (max-width:1160px){.navbar .nav-links{gap:.6rem;flex-wrap:wrap}}
