@@ -56,6 +56,8 @@ for (const t of rows) {
 <meta name="twitter:image" content="${host+image}">
 <meta name="twitter:image:alt" content="${escape(alt)}">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
+<script src="/js/analytics-config.js" defer></script>
+<script src="/js/analytics.js" defer></script>
 </head><body>
 <header class="container"><nav class="navbar-inner"><a class="logo" href="/">CHERMO</a><a href="/templates">All templates</a><a href="/blog/">Blog</a></nav></header>
 <main class="container section" style="max-width:780px">

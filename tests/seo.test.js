@@ -6,7 +6,17 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const catalogue = JSON.parse(read('data/templates.json'));
-const publicPages = ['index.html', 'templates.html', 'privacy-policy.html', 'terms.html', 'refund-policy.html', 'cookie-policy.html'];
+const corePages = ['index.html', 'templates.html', 'privacy-policy.html', 'terms.html', 'refund-policy.html', 'cookie-policy.html'];
+const publicPages = [...corePages, 'about.html', 'contact.html', 'anniversary-memory-page.html',
+  'birthday-memory-page.html', 'proposal-page.html', 'best-friend-memory-page.html',
+  'updates/index.html', 'memory-studio/index.html', 'blog/index.html',
+  'blog/make-a-personalised-digital-gift/index.html', 'blog/personalised-christmas-gift-ideas-india/index.html',
+  ...catalogue.map(t => 'templates/' + t.slug + '/index.html')];
+function publicPath(page) {
+  if (page === 'index.html') return '/';
+  if (page.startsWith('templates/')) return '/' + page.replace('/index.html','');
+  return '/' + page.replace(/index\.html$|\.html$/, '');
+}
 test('public metadata and sitemap agree on www host and existing pages', () => {
   const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
   const landingPages = ['blog','memory-studio/camera','memory-studio/collage','memory-studio/photobooth','updates', 'memory-studio', 'blog/make-a-personalised-digital-gift'];
@@ -16,7 +26,7 @@ test('public metadata and sitemap agree on www host and existing pages', () => {
     assert.ok(urls.includes(url));
     assert.ok(read(route.endsWith(".html") ? route : route + ".html").includes('rel="canonical" href="' + url + '"'));
   }
-  assert.equal(urls.length, publicPages.length + landingPages.length + guides.length + catalogue.length);
+  assert.equal(urls.length, corePages.length + landingPages.length + guides.length + catalogue.length);
   assert.equal(new Set(urls).size, urls.length);
   for (const slug of landingPages) {
     const url = `https://www.chermo.in/${slug}/`;
@@ -25,7 +35,7 @@ test('public metadata and sitemap agree on www host and existing pages', () => {
     assert.ok(html.includes(`rel="canonical" href="${url}"`));
     assert.ok(!html.includes('noindex'));
   }
-  for (const page of publicPages) {
+  for (const page of corePages) {
     const html = read(page);
     const url = 'https://www.chermo.in/' + (page === 'index.html' ? '' : page.slice(0, -5));
     assert.ok(urls.includes(url));
@@ -49,6 +59,9 @@ test('private and admin pages remain noindex and outside sitemap and analytics',
     assert.match(read(page), /<meta name="robots" content="[^"]*noindex, nofollow/);
     assert.ok(!read('sitemap.xml').includes('/' + page));
     assert.ok(!read(page).includes('/js/analytics.js'));
+    assert.ok(!read(page).includes('/js/analytics-config.js'));
+    assert.ok(!publicPages.includes(page));
+    assert.ok(!read('sitemap.xml').includes('<loc>https://www.chermo.in' + publicPath(page) + '</loc>'));
   }
 });
 test('canonical redirect only matches apex and preserves memory rewrite', () => {
@@ -63,12 +76,15 @@ test('canonical redirect only matches apex and preserves memory rewrite', () => 
   }
   assert.deepEqual(config.rewrites.at(-1), { source: '/memory/:slug', destination: '/memory/memory.html' });
 });
-test('legal-page analytics requires consent and sanitizes URL without duplicate pageviews', () => {
-  for (const page of publicPages.slice(2)) {
+test('public analytics requires consent and sanitizes URL without duplicate pageviews', () => {
+  for (const page of publicPages) {
+    for (const script of ['/js/analytics-config.js','/js/analytics.js']) {
+      assert.equal(read(page).split('src="' + script + '"').length, 2, page);
+    }
     const appended = [], handlers = {};
     const window = { CHERMO_GA4_MEASUREMENT_ID: 'G-TEST123' };
     const context = {
-      window, location: { hostname: 'www.chermo.in', pathname: '/' + page.slice(0, -5), search: '?email=private', hash: '#private' },
+      window, location: { hostname: 'www.chermo.in', pathname: publicPath(page), search: '?email=private', hash: '#private' },
       localStorage: { getItem: () => null, setItem: () => {} },
       document: { title: 'Policy', head: { appendChild: s => appended.push(s) },
         body: { appendChild: () => {} }, addEventListener: () => {},
@@ -82,7 +98,7 @@ test('legal-page analytics requires consent and sanitizes URL without duplicate 
     assert.equal(appended.length, 1);
     const views = window.dataLayer.filter(args => args[0] === 'event' && args[1] === 'page_view');
     assert.equal(views.length, 1);
-    assert.equal(views[0][2].page_location, 'https://www.chermo.in/' + page.slice(0, -5));
+    assert.equal(views[0][2].page_location, 'https://www.chermo.in' + publicPath(page));
     assert.equal(views[0][2].page_referrer, '');
     choose('denied'); assert.equal(window['ga-disable-G-TEST123'], true);
   }
@@ -167,5 +183,6 @@ test('Studio editing and preview states stay out of search', () => {
     const dir = 'memory-studio/' + tool + '/';
     assert.ok(read(dir+'index.html').includes('content="noindex, follow"'));
     assert.ok(!read('sitemap.xml').includes('/'+dir));
+    assert.doesNotMatch(read(dir+'index.html'), /src="\/js\/analytics/);
   }
 });

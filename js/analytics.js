@@ -1,10 +1,28 @@
 /* Public-page analytics only. No customer content or URL parameters are collected. */
 (() => {
   'use strict';
-  const pages = ['/', '/templates', '/privacy-policy', '/terms', '/refund-policy', '/cookie-policy'];
+  const pages = [
+  "/",
+  "/templates",
+  "/memory-studio/",
+  "/updates/",
+  "/privacy-policy",
+  "/terms",
+  "/refund-policy",
+  "/cookie-policy",
+  "/about",
+  "/contact",
+  "/anniversary-memory-page",
+  "/proposal-page",
+  "/birthday-memory-page",
+  "/best-friend-memory-page",
+  "/blog/make-a-personalised-digital-gift/",
+  "/blog/",
+  "/blog/personalised-christmas-gift-ideas-india/"
+];
   const page = location.pathname === '/index.html' ? '/' : location.pathname.replace(/\.html$/, '');
   const id = window.CHERMO_GA4_MEASUREMENT_ID;
-  if (!['chermo.in', 'www.chermo.in'].includes(location.hostname) || !pages.includes(page) || !/^G-[A-Z0-9]+$/.test(id || '')) return;
+  if (!['chermo.in', 'www.chermo.in'].includes(location.hostname) || (!pages.includes(page) && !/^\/templates\/[a-z0-9-]+$/.test(page)) || !/^G-[A-Z0-9]+$/.test(id || '')) return;
   const key = 'chermo-analytics-consent';
   let active = false;
   let started = false;
