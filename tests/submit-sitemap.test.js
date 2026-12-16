@@ -3,6 +3,26 @@ const assert = require('node:assert/strict');
 const { generateKeyPairSync, verify } = require('node:crypto');
 const api = import('../scripts/submit-sitemap.mjs');
 const sha = 'a'.repeat(40);
+test('accepts JSON and Base64 files without disclosing failed input', async () => {
+  const {parseCredentials} = await api;
+  const {privateKey} = generateKeyPairSync('rsa',{modulusLength:2048});
+  const account = {type:'service_account',client_email:'test@example.com',
+    private_key:privateKey.export({type:'pkcs8',format:'pem'})};
+  const json = JSON.stringify(account,null,2);
+  for (const input of [json, '\uFEFF'+json, JSON.stringify(json), "'"+json+"'",
+    Buffer.from('\uFEFF'+json).toString('base64'),
+    JSON.stringify({...account,private_key:account.private_key.replaceAll('\n','\\n')})]) {
+    const parsed = parseCredentials(input);
+    assert.equal(parsed.client_email, account.client_email);
+    assert.ok(parsed.private_key.equals(privateKey));
+  }
+  assert.throws(()=>parseCredentials(undefined), /missing or empty/);
+  assert.throws(()=>parseCredentials('file.json'), /filename/);
+  assert.throws(()=>parseCredentials('{}'), /client_email/);
+  for (const input of ['{"private_key":"sensitive-marker"',JSON.stringify({...account,private_key:'sensitive-marker'})]) {
+    assert.throws(()=>parseCredentials(input), e=>!e.message.includes('sensitive-marker') && /Malformed|could not be read/.test(e.message));
+  }
+});
 const xml = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.chermo.in/</loc></url><!-- release:'+sha+' --></urlset>';
 
 test('waits for production to match the commit and rejects stale or off-domain maps', async () => {
