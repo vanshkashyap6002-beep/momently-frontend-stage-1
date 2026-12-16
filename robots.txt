@@ -1,10 +1,5 @@
 User-agent: *
 Allow: /
 # Private application pages carry noindex meta tags; crawlers must read them.
-Disallow: /server/
-Disallow: /docs/
-Disallow: /tests/
-Disallow: /.git/
-Disallow: /.codex/
 
 Sitemap: https://www.chermo.in/sitemap.xml

@@ -312,6 +312,13 @@
     title.firstElementChild.textContent=jan?'New Year Edition':'Christmas Edition'
     title.querySelector('h2').textContent=jan?'A Thousand Memories to Make.':'Christmas Memories, Made Yours.'
     title.lastElementChild.textContent=jan?'Keep the warmth of the season and carry it into the year ahead.':'Give your favourite moments a little Christmas magic.'
+    if (!jan) {
+      const guide = document.createElement('a')
+      guide.href = '/blog/personalised-christmas-gift-ideas-india/'
+      guide.textContent = 'Explore Christmas gift ideas'
+      guide.style.textDecoration = 'underline'
+      title.lastElementChild.append(' ', guide)
+    }
     find('.edition').textContent=jan?'✦ New Year Collection':'❄ Christmas Collection'
     reset()
   }

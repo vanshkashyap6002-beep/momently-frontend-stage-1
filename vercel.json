@@ -77,6 +77,14 @@
       "destination": "/templates/:slug/index.html"
     },
     {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
       "source": "/memory/:slug",
       "destination": "/memory/memory.html"
     }
@@ -226,6 +234,86 @@
     {
       "source": "/best-friend-memory-page.html",
       "destination": "/best-friend-memory-page",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/memory-studio",
+      "destination": "/memory-studio/",
+      "permanent": true
+    },
+    {
+      "source": "/updates",
+      "destination": "/updates/",
+      "permanent": true
+    },
+    {
+      "source": "/updates/index.html",
+      "destination": "/updates/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/make-a-personalised-digital-gift",
+      "destination": "/blog/make-a-personalised-digital-gift/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/make-a-personalised-digital-gift/index.html",
+      "destination": "/blog/make-a-personalised-digital-gift/",
+      "permanent": true
+    },
+    {
+      "source": "/memory-studio/camera",
+      "destination": "/memory-studio/camera/",
+      "permanent": true
+    },
+    {
+      "source": "/memory-studio/collage",
+      "destination": "/memory-studio/collage/",
+      "permanent": true
+    },
+    {
+      "source": "/memory-studio/photobooth",
+      "destination": "/memory-studio/photobooth/",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/index.html",
+      "destination": "/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/personalised-christmas-gift-ideas-india",
+      "destination": "/blog/personalised-christmas-gift-ideas-india/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/personalised-christmas-gift-ideas-india/index.html",
+      "destination": "/blog/personalised-christmas-gift-ideas-india/",
+      "permanent": true
+    },
+    {
+      "source": "/memory-studio/editor",
+      "destination": "/memory-studio/editor/",
+      "permanent": true
+    },
+    {
+      "source": "/memory-studio/preview",
+      "destination": "/memory-studio/preview/",
       "permanent": true
     }
   ],

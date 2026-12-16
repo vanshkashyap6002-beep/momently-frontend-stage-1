@@ -24,7 +24,7 @@ for (const t of rows) {
   const paragraphs = [];
   let count = 0;
   for (const sentence of description.trim().split(/(?<=[.!?])\s+|\n+/)) {
-    if (count >= 138) break;
+    if (count >= 137 && !paragraphs.at(-1).endsWith('?')) break;
     paragraphs.push(sentence);
     count += sentence.split(/\s+/).length;
   }

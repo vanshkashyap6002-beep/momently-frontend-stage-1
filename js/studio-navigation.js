@@ -34,6 +34,13 @@
   const main=document.getElementById('main');
   const initial=main.querySelector('[data-page]');
   const pages=new Map([[initial.dataset.page,initial]]);
+  // Studio switches panels without a document reload. Keep head metadata in sync.
+  const selector = 'link[rel="canonical"],meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"]';
+  const heads = new Map();
+  function rememberHead(page, doc) {
+    heads.set(page, { title: doc.title, tags: Array.from(doc.head.querySelectorAll(selector)) });
+  }
+  rememberHead(initial.dataset.page, document);
   const names=['home','camera','editor','preview','photobooth','collage'];
   const titles={home:'Memory Studio',camera:'Vintage camera',editor:'Edit your memory',preview:'Your print',photobooth:'CHERMO Photobooth',collage:'Memory Collage'};
   const ids=new Map([['status',document.getElementById('status')]]);
@@ -56,6 +63,7 @@
     const doc=new DOMParser().parseFromString(await response.text(),'text/html');
     const panel=doc.querySelector('[data-page="'+page+'"]');
     if(!panel)throw Error('Invalid page');
+    rememberHead(page, doc);
     return document.adoptNode(panel);
   }
   async function navigate(destination,options={}){
@@ -69,7 +77,13 @@
       editor.leave();
       if(!options.restore && url.href!==location.href)history.pushState({studioDepth:(history.state?.studioDepth||0)+1},'',url);
       main.replaceChildren(pages.get(page));
-      document.body.dataset.view=page;document.title=titles[page]+' · CHERMO Memory Studio';
+      document.body.dataset.view=page;
+      if (!options.initial) {
+        const head = heads.get(page);
+        document.title = head.title;
+        document.head.querySelectorAll(selector).forEach(node => node.remove());
+        document.head.append(...head.tags.map(tag => tag.cloneNode(true)));
+      }
       editor.show(page,url,options);
       if(!options.initial){main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
     }catch(error){

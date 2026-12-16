@@ -6,10 +6,13 @@ Vansh Kashyap founded CHERMO in Delhi, India. Memory page templates are one-time
 ## Main pages
 - [Template marketplace](https://www.chermo.in/templates): Preview personalized website gift designs for birthdays and anniversaries and compare prices in INR.
 - [Memory Studio](https://www.chermo.in/memory-studio/): Make a free Polaroid, photobooth strip or collage.
-- [About CHERMO](https://www.chermo.in/about.html): Meet the founder and learn how a memory page is prepared.
-- [Contact](https://www.chermo.in/contact.html): Email CHERMO about a template, an order or a published page.
+- [About CHERMO](https://www.chermo.in/about): Meet the founder and learn how a memory page is prepared.
+- [Contact](https://www.chermo.in/contact): Email CHERMO about a template, an order or a published page.
 
 - [Digital memory gifting guide](https://www.chermo.in/blog/make-a-personalised-digital-gift/): Choose between a personalized digital album, a letter-led memory book and a free photo print.
+
+- [CHERMO blog](https://www.chermo.in/blog/): Browse photo and digital gifting guides.
+- [Personalised Christmas gift ideas in India](https://www.chermo.in/blog/personalised-christmas-gift-ideas-india/): A Christmas letter, family photo garland and free festive strip.
 
 ## Occasion guides
 - [Anniversary memory page](https://www.chermo.in/anniversary-memory-page): Pair photos across the years and write a dedication.

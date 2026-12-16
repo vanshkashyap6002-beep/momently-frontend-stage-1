@@ -19,8 +19,8 @@ function publicPath(page) {
 }
 test('public metadata and sitemap agree on www host and existing pages', () => {
   const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-  const landingPages = ['blog','memory-studio/camera','memory-studio/collage','memory-studio/photobooth','updates', 'memory-studio', 'blog/make-a-personalised-digital-gift'];
-  const guides = ["about.html", "contact.html", "anniversary-memory-page", "proposal-page", "birthday-memory-page", "best-friend-memory-page"];
+  const landingPages = ['blog/personalised-christmas-gift-ideas-india','blog','memory-studio/camera','memory-studio/collage','memory-studio/photobooth','updates', 'memory-studio', 'blog/make-a-personalised-digital-gift'];
+  const guides = ["about", "contact", "anniversary-memory-page", "proposal-page", "birthday-memory-page", "best-friend-memory-page"];
   for (const route of guides) {
     const url = "https://www.chermo.in/" + route;
     assert.ok(urls.includes(url));
@@ -141,7 +141,7 @@ test('six visible FAQ answers match structured data in reading order', () => {
 
 test('all sitemap entries have the production origin and a modification date', () => {
   const entries = [...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)];
-  assert.equal(entries.length, 19 + catalogue.length);
+  assert.equal(entries.length, 20 + catalogue.length);
   for (const [, entry] of entries) {
     assert.equal(new URL(entry.match(/<loc>(.*?)<\/loc>/)[1]).origin, 'https://www.chermo.in');
     assert.match(entry, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
@@ -193,6 +193,9 @@ test('each indexable page has unique metadata and a matching social URL', () => 
     const page = route.slice(1) + (route.endsWith('/') ? 'index.html' : route.startsWith('/templates/') ? '/index.html' : route.endsWith('.html') ? '' : '.html');
     const html = read(page);
     assert.ok(html.includes('lang="en-IN"'), page);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, page);
+    assert.ok(html.includes('class="footer-col occasion-directory"'), page);
+    assert.ok(html.includes('href="/blog/"'), page);
     const title = html.match(/<title>(.*?)<\/title>/)[1].replaceAll('&amp;', '&');
     const desc = html.match(/name="description" content="([^"]+)"/)[1];
     assert.ok(title.length < 60 && !titles.has(title), title);
@@ -209,4 +212,19 @@ test('each indexable page has unique metadata and a matching social URL', () => 
       assert.ok(img.includes('width="') && img.includes('height="'), page);
     }
   }
+});
+
+test('directory aliases redirect once and public navigation uses clean URLs', () => {
+  const {redirects, rewrites} = JSON.parse(read('vercel.json'));
+  for (const p of ['about','contact']) {
+    assert.ok(rewrites.some(r => r.source === '/'+p && r.destination === '/'+p+'.html'));
+    assert.ok(redirects.some(r => r.source === '/'+p+'.html' && r.destination === '/'+p && r.permanent));
+  }
+  for (const page of publicPages) assert.doesNotMatch(read(page), /\/(about|contact)\.html/);
+  for (const slug of ['blog','blog/make-a-personalised-digital-gift','blog/personalised-christmas-gift-ideas-india','memory-studio','memory-studio/camera','memory-studio/collage','memory-studio/photobooth','memory-studio/editor','memory-studio/preview']) {
+    assert.ok(redirects.some(r => r.source === '/'+slug && r.destination === '/'+slug+'/' && r.permanent));
+    assert.ok(!redirects.some(r => r.source === '/'+slug+'/'));
+  }
+  assert.ok(read('js/season.js').includes('/blog/personalised-christmas-gift-ideas-india/'));
+  assert.match(read('robots.txt'), /^Allow: \/$/m);
 });
