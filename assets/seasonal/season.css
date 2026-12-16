@@ -184,7 +184,7 @@ html:has(#flurries){scroll-padding-top:100px}
 .occasion-links [data-scene=sage]{--tile:#dfe6cd;--ink:#193e32;--corner:right bottom}
 .pg .occasion-links a[data-scene]{background:var(--tile);border-color:#94612833;box-shadow:0 5px 14px #48121f0a;transition:transform .35s var(--settle),box-shadow .35s}
 .pg .occasion-links a[data-scene] span{color:var(--ink);font-family:var(--serif);line-height:1.28;text-wrap:pretty}
-.occasion-art{aspect-ratio:16/9;background:url(occasions.png) var(--corner) / 200.5% 200.5% no-repeat}
+.occasion-art{aspect-ratio:16/9;background:url(occasions.webp) var(--corner) / 200.5% 200.5% no-repeat}
 .pg .occasion-note{background:#fff8e9;border-left-color:var(--gold)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
   .pg .occasion-links a[data-scene]:hover{transform:translateY(-5px);box-shadow:0 10px 20px #48121f17}

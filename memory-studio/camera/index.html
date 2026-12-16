@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vintage camera · CHERMO Memory Studio</title>
 <link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/memory-studio.css">
 <script defer src="/js/studio-print.js"></script><script defer src="/js/studio-layouts.js"></script><script defer src="/js/studio-draft.js"></script><script defer src="/js/studio-camera.js"></script><script defer src="/js/memory-studio.js"></script><script defer src="/js/studio-navigation.js"></script><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
@@ -8,14 +8,19 @@
 <meta property="og:title" content="Vintage camera · CHERMO Memory Studio">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CHERMO">
-<meta name="twitter:card" content="summary">
-<meta property="og:image" content="https://www.chermo.in/assets/brand/chermo-heart.png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="CHERMO heart logo">
-<meta name="twitter:image" content="https://www.chermo.in/assets/brand/chermo-heart.png">
-<meta name="twitter:image:alt" content="CHERMO heart logo">
-<link rel="canonical" href="https://www.chermo.in/memory-studio/camera/"><meta name="description" content="Take a photo with the CHERMO vintage camera or choose one from your device. Set a timer, pick a frame and download your own Polaroid print."></head>
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://www.chermo.in/assets/brand/chermo-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CHERMO wordmark beside a photograph at a train window">
+<meta name="twitter:image" content="https://www.chermo.in/assets/brand/chermo-share.jpg">
+<meta name="twitter:image:alt" content="CHERMO wordmark beside a photograph at a train window">
+<link rel="canonical" href="https://www.chermo.in/memory-studio/camera/"><meta name="description" content="Take a photo with the CHERMO vintage camera or choose one from your device. Set a timer, pick a frame and download your own Polaroid print."><meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://www.chermo.in/memory-studio/camera/">
+<meta property="og:description" content="Take a photo with the CHERMO vintage camera or choose one from your device. Set a timer, pick a frame and download your own Polaroid print.">
+<meta name="twitter:title" content="Vintage camera · CHERMO Memory Studio">
+<meta name="twitter:description" content="Take a photo with the CHERMO vintage camera or choose one from your device. Set a timer, pick a frame and download your own Polaroid print.">
+</head>
 <body class="studio"><a class="skip" href="#main">Skip to studio</a><header class="mast"><a href="/" class="wordmark">CHERMO</a><nav aria-label="Site navigation"><a href="/">Home</a><a href="/templates">Templates</a><a data-route href="/memory-studio/">Memory Studio</a> <a href="/blog/">Blog</a></nav></header>
 <main id="main" tabindex="-1"><div data-page="camera"><nav class="trail"><a data-back data-route href="/memory-studio/">← Back</a><a data-route href="/memory-studio/">Studio home</a></nav><section class="booth"><p class="kicker">Private photography booth</p><h1>The Polaroid Moment</h1><p class="hand">Click. Wait. Watch your memories come to life.</p><div class="booth-grid"><div class="viewfinder"><video id="video" playsinline autoplay muted></video><canvas id="still" hidden></canvas><output id="count" aria-live="polite"></output></div><div class="booth-controls"><div class="capture-actions"><button id="enable-camera" class="action">Enable camera</button><button id="shutter" disabled>Take photo</button><button id="switch" disabled>Switch camera</button></div><p id="camera-status" role="status">Enable your camera to see the viewfinder, or choose photos from your device.</p><label>Capture mode<select id="capture-mode"><option value="1">One photograph</option><option value="4">Four photographs</option></select></label><label>Between automatic shots<select id="interval"><option value="manual">Off — take each shot manually</option><option value="10">10 seconds</option><option value="5">5 seconds</option><option value="3">3 seconds</option></select></label><label class="inline"><input type="checkbox" id="flash" checked> Shutter flash</label><label class="inline"><input type="checkbox" id="sound" checked> Shutter sound</label><label>Self-timer<select id="timer"><option value="0">Off</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label><div class="row"><button id="pause" hidden>Pause</button><button id="skip-shot" hidden>Take next now</button><button id="cancel-shot" hidden>Cancel session</button></div><label class="local-file">Choose from gallery<input id="booth-files" type="file" multiple accept="image/jpeg,image/png,image/webp"></label><p id="roll-count"></p><a class="text-link" data-route href="/memory-studio/editor/">Continue to Edit →</a></div></div><div class="ejection-slot" aria-hidden="true"></div><div id="developing-roll" aria-label="Captured photographs"></div><canvas hidden class="layout-proof" id="camera-strip" aria-label="Your strip as it develops"></canvas><p id="moment-caption" role="status"></p><button id="restart">Start again</button></section></div><section class="container"><h2>How do I take a hands-free photo?</h2><p>Enable your camera and set the self-timer. Check the framing before you start the countdown, or choose an existing photo from your gallery.</p></section></main><p id="status" role="status"></p>
 <footer><a href="/" class="wordmark">CHERMO</a><p>Free to create and download. Photos stay on your device. Saving a draft is optional.</p><a href="/privacy-policy">Privacy policy</a><div class="footer-col occasion-directory"><h5>Occasions</h5><ul><li><a href="/anniversary-memory-page">Anniversary</a></li><li><a href="/proposal-page">Proposal</a></li><li><a href="/birthday-memory-page">Birthday</a></li><li><a href="/best-friend-memory-page">Best friend</a></li><li><a href="/blog/">Blog</a></li></ul></div>

@@ -186,3 +186,27 @@ test('Studio editing and preview states stay out of search', () => {
     assert.doesNotMatch(read(dir+'index.html'), /src="\/js\/analytics/);
   }
 });
+
+test('each indexable page has unique metadata and a matching social URL', () => {
+  const titles = new Set(), descriptions = new Set();
+  for (const [, route] of read('sitemap.xml').matchAll(/<loc>https:\/\/www\.chermo\.in(.*?)<\/loc>/g)) {
+    const page = route.slice(1) + (route.endsWith('/') ? 'index.html' : route.startsWith('/templates/') ? '/index.html' : route.endsWith('.html') ? '' : '.html');
+    const html = read(page);
+    assert.ok(html.includes('lang="en-IN"'), page);
+    const title = html.match(/<title>(.*?)<\/title>/)[1].replaceAll('&amp;', '&');
+    const desc = html.match(/name="description" content="([^"]+)"/)[1];
+    assert.ok(title.length < 60 && !titles.has(title), title);
+    assert.ok(desc.length >= 120 && desc.length <= 155 && !descriptions.has(desc), desc);
+    titles.add(title);
+    descriptions.add(desc);
+    for (const key of ['og:type','og:title','og:description','og:image','og:image:alt','og:locale','twitter:card','twitter:title','twitter:description','twitter:image','twitter:image:alt']) {
+      assert.equal(html.split('="'+key+'"').length, 2, page+' '+key);
+    }
+    for (const prefix of ['rel="canonical" href="','property="og:url" content="']) {
+      assert.ok(html.includes(prefix+'https://www.chermo.in'+route+'"'), page);
+    }
+    for (const [img] of html.matchAll(/<img\b[^>]*>/g)) {
+      assert.ok(img.includes('width="') && img.includes('height="'), page);
+    }
+  }
+});
