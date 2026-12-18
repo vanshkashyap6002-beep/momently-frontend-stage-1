@@ -1,4 +1,15 @@
-server/
+server/*
+!server/v2/
+server/v2/*
+!server/v2/public/
+!server/v2/gift.mjs
+!server/v2/shell.mjs
+!server/v2/locker.html
+test-chermo-v2/
+/.local/
+/release/
+/dist/
+/node_modules/
 tests/
 docs/
 .codex/

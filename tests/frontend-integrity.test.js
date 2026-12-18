@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '../web');
 const pages = ['', 'admin', 'memory'].flatMap(dir => fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.html')).map(f => path.join(dir, f)));
 for (const entry of fs.readdirSync(path.join(root,'memory-studio'), {withFileTypes:true})) {
   if (entry.isDirectory()) pages.push(path.join('memory-studio',entry.name,'index.html'));
@@ -18,7 +18,7 @@ test('all frontend scripts and inline scripts parse', () => {
 });
 test('static local HTML resources and navigation targets exist', () => {
   const missing = [];
-  const { rewrites } = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+  const { rewrites } = JSON.parse(fs.readFileSync(path.join(root, "../vercel.json"), "utf8"));
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     for (const match of html.matchAll(/(?:href|src)=["']([^"']+)["']/g)) {

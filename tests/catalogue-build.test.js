@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
-const signatureInput = require('../js/catalogue-version');
+const signatureInput = require('../web/js/catalogue-version');
 const example = {slug:'snow-letter',name:'Snow & Light',price:'149',occasion:'Christmas',
   shortDescription:'A card with a winter letter.',description:'A special gift for two.',
   previewImageUrl:'https://example.com/art.png?width=600&height=450',isEnabled:true};

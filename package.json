@@ -1,0 +1,28 @@
+{
+  "name": "chermo-v2",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "npm run build && npm run preview",
+    "build": "node build.mjs",
+    "build:site": "node scripts/build-site.mjs && node build.mjs --site",
+    "build:fixture": "node build.mjs --site --fixture",
+    "start": "node server.mjs",
+    "preview": "node --env-file-if-exists=.env.local server.mjs",
+    "cloud": "powershell.exe -NoProfile -File ./cloud.ps1",
+    "cloud:test": "powershell.exe -NoProfile -File ./cloud.ps1 -Razorpay",
+    "cloud:trial": "powershell.exe -NoProfile -File ./cloud.ps1 -Live -PrivateTrial",
+    "cloud:live": "powershell.exe -NoProfile -File ./cloud.ps1 -Live",
+    "test": "node --test verify.test.mjs cloud.test.mjs hosting.test.mjs tests/*.test.js server/tests/*.test.js server/lib/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.2"
+  }
+}

@@ -1,7 +1,19 @@
 {
-  "buildCommand": "node scripts/build-site.mjs",
+  "buildCommand": "npm run build:site",
   "outputDirectory": "public-dist",
   "rewrites": [
+    {
+      "source": "/api/v2/:path*",
+      "destination": "https://momently-server0-1.onrender.com/api/v2/:path*"
+    },
+    {
+      "source": "/m/:slug/:token",
+      "destination": "https://momently-server0-1.onrender.com/m/:slug/:token"
+    },
+    {
+      "source": "/:page(studio|edit|my-gifts)",
+      "destination": "/studio.html"
+    },
     {
       "source": "/best-friend-memory-page",
       "destination": "/best-friend-memory-page.html"

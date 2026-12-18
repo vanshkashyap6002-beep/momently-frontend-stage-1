@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '../web');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const catalogue = JSON.parse(read('data/templates.json'));
 const corePages = ['index.html', 'templates.html', 'privacy-policy.html', 'terms.html', 'refund-policy.html', 'cookie-policy.html'];
@@ -65,7 +65,7 @@ test('private and admin pages remain noindex and outside sitemap and analytics',
   }
 });
 test('canonical redirect only matches apex and preserves memory rewrite', () => {
-  const config = JSON.parse(read('vercel.json'));
+  const config = JSON.parse(read('../vercel.json'));
   assert.equal(config.redirects[0].has[0].value, 'chermo.in');
   for (const rule of config.redirects.slice(1)) {
     assert.ok(fs.existsSync(path.join(root, rule.source)));
@@ -149,7 +149,7 @@ test('all sitemap entries have the production origin and a modification date', (
 });
 
 test('homepage metadata and static featured prices match the dated public catalogue', () => {
-  const rows = JSON.parse(read('tests/fixtures/catalogue-2026-11-29.json'));
+  const rows = JSON.parse(read('../tests/fixtures/catalogue-2026-11-29.json'));
   const home = read('index.html');
   const title = home.match(/<title>(.*?)<\/title>/)[1].replace('&amp;', '&');
   const description = home.match(/<meta name="description" content="([^"]+)"/)[1];
@@ -215,7 +215,7 @@ test('each indexable page has unique metadata and a matching social URL', () => 
 });
 
 test('directory aliases redirect once and public navigation uses clean URLs', () => {
-  const {redirects, rewrites} = JSON.parse(read('vercel.json'));
+  const {redirects, rewrites} = JSON.parse(read('../vercel.json'));
   for (const p of ['about','contact']) {
     assert.ok(rewrites.some(r => r.source === '/'+p && r.destination === '/'+p+'.html'));
     assert.ok(redirects.some(r => r.source === '/'+p+'.html' && r.destination === '/'+p && r.permanent));

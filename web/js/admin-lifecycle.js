@@ -43,8 +43,8 @@
           <button class="btn btn-outline" data-action="email">Send / Resend publication email</button>
           <button class="btn btn-outline" data-action="archive">Archive memory</button>
           <button class="btn btn-outline" data-action="restore">Restore archive</button></div>
-          <p>SMTP acceptance does not confirm inbox delivery. Unknown or pending attempts need investigation before a new resend.</p>
-          <ul>${state.emails.map(e => `<li>${esc(e.created_at)} — ${esc(e.status)}</li>`).join('') || '<li>No recorded email attempts.</li>'}</ul>
+          <p>“Accepted by Brevo” means Brevo accepted the email for sending. Check Brevo’s logs for delivery before resending an unknown or pending attempt.</p>
+          <ul>${state.emails.map(e => `<li>${esc(e.created_at)} — ${esc(e.status === 'accepted_by_brevo' ? 'Accepted by Brevo' : e.status)}</li>`).join('') || '<li>No recorded email attempts.</li>'}</ul>
           <details><summary>Admin activity</summary><ul>${state.events.map(e => `<li>${esc(e.created_at)} — ${esc(e.action)} — admin ${esc(e.admin_id)}</li>`).join('')}</ul></details>
           <h3>Photos &amp; captions</h3><p>Add replacements, preview the memory, then remove the old photo. Removal does not erase the file from storage.</p>
           <input type="file" id="admin-media-files" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple aria-label="Photos and videos to add"><button class="btn btn-outline" data-action="upload">Upload selected files</button>

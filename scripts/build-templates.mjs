@@ -1,10 +1,10 @@
-// Run node scripts/build-templates.mjs from the repository root after updating data/templates.json.
+// Run node scripts/build-templates.mjs from the repository root after updating web/data/templates.json.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
-export function generateCatalogue(rows, out = '.') {
-const live = out !== '.';
+const read = path => readFileSync(join('web',path), 'utf8').replaceAll('\r\n', '\n');
+export function generateCatalogue(rows, out = 'web') {
+const live = out !== 'web';
 const host = 'https://www.chermo.in';
 const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const seen = new Set();

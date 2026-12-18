@@ -20,6 +20,8 @@
 
   const snapshot = JSON.parse(document.getElementById("catalogue-data")?.textContent || "[]");
   let previewTrigger = null;
+  const lockerEnabled = false; // Replaced only in enabled builds.
+  const useLabel = slug => lockerEnabled && slug === 'the-locker' ? 'Try Demo' : 'Use Template';
 
   function closePreview(modal) {
     modal.classList.remove("open");
@@ -81,6 +83,7 @@
   // ------------------------------------------------------------------
 
   function designPreviewUrl(template) {
+    if (lockerEnabled && template.slug === 'the-locker') return '/studio';
     try {
       const url = new URL(template.previewSeed);
       if (["https:", "http:"].includes(url.protocol) && !url.username && !url.password) return url.href;
@@ -164,7 +167,7 @@
                 t.slug
               )}"
             >
-              Use Template
+              ${useLabel(t.slug)}
             </button>
 
           </div>
@@ -181,6 +184,7 @@
   // ------------------------------------------------------------------
 
   async function handleUseTemplate(slug) {
+    if (lockerEnabled && slug === 'the-locker') return location.assign('/studio');
     const user = await currentUser();
 
     const nextUrl =
@@ -675,6 +679,7 @@
 
 
     if (useButton) {
+      useButton.textContent = useLabel(template.slug);
 
       useButton.dataset.useTemplate =
         template.slug;

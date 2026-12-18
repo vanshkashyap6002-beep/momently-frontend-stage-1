@@ -1,5 +1,12 @@
 # Secrets
 .env
+/.env.*
+!/.env.example
+/.local/
+/node_modules/
+/dist/
+/release/
+/test-chermo-v2/
 
 # Dependencies
 server/node_modules/

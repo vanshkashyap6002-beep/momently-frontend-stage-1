@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { generateCatalogue } from './build-templates.mjs';
-import signatureInput from '../js/catalogue-version.js';
+import signatureInput from '../web/js/catalogue-version.js';
 
 const endpoint = 'https://momently-server0-1.onrender.com/api/templates';
 export async function fetchCatalogue(request = fetch, wait = ms => new Promise(r => setTimeout(r, ms))) {
@@ -97,11 +97,11 @@ function updateHome(html, rows) {
 
 export function build(raw, out = 'public-dist') {
   const read = f => readFileSync(f,'utf8').replaceAll('\r\n','\n');
-  const rows = prepare(raw, JSON.parse(read('data/templates.json')));
+  const rows = prepare(raw, JSON.parse(read('web/data/templates.json')));
   mkdirSync(out);
-  const pages = readdirSync('.').filter(name => name.endsWith('.html'));
+  const pages = readdirSync('web').filter(name => name.endsWith('.html'));
   for (const name of [...pages,'admin','assets','blog','css','js','memory','memory-studio','updates',
-      'favicon.ico','robots.txt','llms.txt']) cpSync(name, join(out,name),{recursive:true});
+      'favicon.ico','robots.txt','llms.txt']) cpSync(join('web',name), join(out,name),{recursive:true});
   generateCatalogue(rows, out);
   // Let the main-branch workflow verify this exact build on the production domain.
   const commit = process.env.VERCEL_GIT_COMMIT_SHA;
@@ -110,6 +110,22 @@ export function build(raw, out = 'public-dist') {
     writeFileSync(sitemap, read(sitemap).replace('</urlset>', '  <!-- release:' + commit + ' -->\n</urlset>'));
   }
   const active = new Set(rows.map(t=>t.slug));
+  if (process.env.V2_ENABLED === '1' && active.has('the-locker')) {
+    const js = join(out,'js/templates.js');
+    writeFileSync(js,read(js).replace('const lockerEnabled = false','const lockerEnabled = true'));
+    const locker = join(out,'templates/the-locker/index.html');
+    writeFileSync(locker,read(locker).replace('href="/create-memory?template=the-locker">Create this memory','href="/studio">Try Demo'));
+  }
+  if (process.env.V2_ENABLED === '1') {
+    for (const name of ['index.html','templates.html']) {
+      const page=join(out,name);
+      writeFileSync(page,read(page)
+        .replace('<span data-auth-slot>', '<a class="btn btn-ghost btn-sm" href="/my-gifts">My Gifts</a> <span data-auth-slot>')
+        .replace('<span data-auth-slot-mobile>', '<a href="/my-gifts">My Gifts</a><span data-auth-slot-mobile>'));
+    }
+    const admin=join(out,'admin/orders.html');
+    writeFileSync(admin,read(admin).replace('id="locker-orders" hidden','id="locker-orders"'));
+  }
   for (const name of [...pages,'blog/personalised-christmas-gift-ideas-india/index.html']) {
     const path = join(out,name);
     let html = read(path);

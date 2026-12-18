@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 function load(name, context) {
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js', name), 'utf8'), context);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../web/js', name), 'utf8'), context);
 }
 
 test('strip styles preserve the selected length and explicit layouts choose a length', () => {

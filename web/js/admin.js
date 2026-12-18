@@ -10,6 +10,27 @@
   "use strict";
   const { apiFetch, apiUrl, escapeHtml, formatCurrency } = window.Momently;
 
+  const locker = document.getElementById("locker-orders");
+  locker?.addEventListener("toggle", async () => {
+    if (!locker.open) return;
+    const status = locker.querySelector("p");
+    const body = locker.querySelector("tbody");
+    body.replaceChildren();
+    status.textContent = "Loading Locker orders…";
+    try {
+      const { orders } = await apiFetch("/api/admin/locker-orders");
+      status.textContent = orders.length ? "" : "No Locker orders yet.";
+      for (const o of orders) {
+        const row = body.insertRow();
+        const state = !o.paid ? "Awaiting payment" : o.live ? "Published" : "Paid · publishing pending";
+        for (const value of [new Date(o.created_at).toLocaleString("en-IN"), o.gateway || "Pending",
+          formatCurrency(o.amount / 100), o.coupon || "—", state]) row.insertCell().textContent = value;
+      }
+    } catch {
+      status.textContent = "Could not load Locker orders. Reopen to retry.";
+    }
+  });
+
   function showBanner(message, type = "error") {
     const banner = document.getElementById("form-banner");
     if (!banner) return;
