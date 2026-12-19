@@ -21,7 +21,10 @@
   const snapshot = JSON.parse(document.getElementById("catalogue-data")?.textContent || "[]");
   let previewTrigger = null;
   const lockerEnabled = false; // Replaced only in enabled builds.
-  const useLabel = slug => lockerEnabled && slug === 'the-locker' ? 'Try Demo' : 'Use Template';
+  const studioSlugs = [];
+  const demoUrl = slug => lockerEnabled && studioSlugs.includes(slug)
+    ? (slug === 'the-locker' ? '/studio' : '/studio?template=' + slug) : '';
+  const useLabel = slug => demoUrl(slug) ? 'Try Demo' : 'Order this design';
 
   function closePreview(modal) {
     modal.classList.remove("open");
@@ -83,7 +86,7 @@
   // ------------------------------------------------------------------
 
   function designPreviewUrl(template) {
-    if (lockerEnabled && template.slug === 'the-locker') return '/studio';
+    if (demoUrl(template.slug)) return demoUrl(template.slug);
     try {
       const url = new URL(template.previewSeed);
       if (["https:", "http:"].includes(url.protocol) && !url.username && !url.password) return url.href;
@@ -144,22 +147,6 @@
 
           <div class="template-card-actions">
 
-            ${
-              showPreview
-                ? `
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-sm"
-                    data-preview-template="${escapeHtml(
-                      t.slug
-                    )}"
-                  >
-                    Preview Template
-                  </button>
-                `
-                : ""
-            }
-
             <button
               type="button"
               class="btn btn-primary btn-sm"
@@ -184,7 +171,7 @@
   // ------------------------------------------------------------------
 
   async function handleUseTemplate(slug) {
-    if (lockerEnabled && slug === 'the-locker') return location.assign('/studio');
+    if (demoUrl(slug)) return location.assign(demoUrl(slug));
     const user = await currentUser();
 
     const nextUrl =
@@ -663,6 +650,7 @@
 
     if (previewButton) {
 
+      previewButton.hidden = Boolean(demoUrl(template.slug));
       previewButton.dataset.previewExperience =
         template.slug;
     }
@@ -948,8 +936,8 @@
     }
     const slug = new URLSearchParams(location.search).get("preview");
     if (slug && allTemplates.some(t => t.slug === slug)) {
-      const trigger = Array.from(grid.querySelectorAll("[data-preview-template]"))
-        .find(button => button.dataset.previewTemplate === slug);
+      const trigger = Array.from(grid.querySelectorAll("[data-use-template]"))
+        .find(button => button.dataset.useTemplate === slug);
       openPreview(slug, trigger || grid.querySelector("a"));
     }
   }

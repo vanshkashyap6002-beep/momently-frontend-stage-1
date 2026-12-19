@@ -4,8 +4,8 @@ import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {readFileSync} from 'node:fs'
 test('isolated V2 checkout, privacy and original Locker',async t=>{
-  const base='http://localhost:3198'
-  const child=spawn(process.execPath,['server.mjs'],{env:{V2_PORT:'3198',V2_EPHEMERAL:'1'},stdio:['ignore','pipe','inherit']})
+  const base='http://localhost:3196'
+  const child=spawn(process.execPath,['server.mjs'],{env:{V2_PORT:'3196',V2_EPHEMERAL:'1'},stdio:['ignore','pipe','inherit']})
   t.after(()=>child.kill())
   await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Server stopped')})])
   const get=path=>fetch(base+path)
@@ -67,4 +67,17 @@ test('isolated V2 checkout, privacy and original Locker',async t=>{
   assert.equal((await post('order',order)).status,429)
   assert.equal((await post('status',{id})).status,200)
   for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])
+  await login('editions@example.test')
+  const {templates}=await import('./server/v2/gift.mjs')
+  for(const template of Object.keys(templates).filter(s=>s!=='the-locker')){
+    if(template==='winter-album')await login('albums@example.test')
+    const {id,rev}=await post('save',{patch:{...patch,...(template==='the-unfolding'?{photos:[],captions:[]}:{}),name:'Fixture',slug:template,template}}).then(r=>r.json())
+    assert.ok(id,template)
+    assert.equal((await post('save',{id,rev,patch:{template:'the-locker'}})).status,409)
+    const quote=await fetch(base+'/api/quote?id='+id,{headers:{Cookie:cookie}}).then(r=>r.json())
+    assert.equal((await post('order',{id,rev,amount:quote.payable})).status,200)
+    const {link}=await post('finish',{id,simulate:true}).then(r=>r.json())
+    assert.equal(link,'/m/'+template)
+    assert.match(await get(link).then(r=>r.text()),/Fixture/)
+  }
 })

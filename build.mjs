@@ -1,11 +1,12 @@
 import {shell} from './server/v2/shell.mjs'
+import {templates} from './server/v2/gift.mjs'
 import {build} from 'vite'
 import {cpSync,readFileSync,writeFileSync,mkdtempSync,mkdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const site=process.argv.includes('--site')
 const output=site?'.local/studio-build':'dist'
-await build({configFile:false,envDir:false,publicDir:'server/v2/public',build:{outDir:output}})
+await build({configFile:false,resolve:{alias:{'./editions.mjs':fileURLToPath(new URL('./browser-editions.mjs',import.meta.url))}},envDir:false,publicDir:'server/v2/public',build:{outDir:output}})
 cpSync(output+'/index.html',output+'/studio.html')
 let target='public-dist'
 if(site&&process.argv.includes('--fixture')){
@@ -39,15 +40,17 @@ for(const page of ['index.html','templates.html']){
     .replace(/(<article[^>]*data-fallback-slug="the-locker"[\s\S]*?)Use Template/,'$1Try Demo'))
 }
 edit('js/templates.js',s=>s
+  .replace("'Order this design'","'View details'")
   .replace('const lockerEnabled = false','const lockerEnabled = true')
+  .replace('const studioSlugs = []','const studioSlugs = '+JSON.stringify(Object.keys(templates)))
   .replace(/async function handleUseTemplate\(slug\) \{[\s\S]*?\n  \}/,
-  'function handleUseTemplate(slug) {\n    location.assign(slug==="the-locker"?"/studio":"/templates/"+encodeURIComponent(slug));\n  }'))
+  'function handleUseTemplate(slug) {\n    location.assign(demoUrl(slug)||"/templates/"+encodeURIComponent(slug));\n  }'))
 }
 // React previews and published pages use the very same original HTML.
 writeFileSync(output+'/locker-shell.txt',shell)
 if(site){
   // Keep the indexed homepage and the other template routes intact.
-  for(const name of ['studio.html','assets','locker-shell.txt','print-1.webp','print-3.webp','train-afternoon.webp','the-locker.webp']){
+  for(const name of ['studio.html','assets','winter-samples','album-samples','locker-shell.txt','print-1.webp','print-3.webp','train-afternoon.webp','the-locker.webp']){
     cpSync(output+'/'+name,target+'/'+name,{recursive:true})
   }
 }

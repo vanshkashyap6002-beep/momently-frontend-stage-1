@@ -1,3 +1,4 @@
+import {templates as editions} from '../server/v2/gift.mjs'
 // Production only. Build into an empty directory so retired slugs cannot survive a deployment.
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -110,13 +111,17 @@ export function build(raw, out = 'public-dist') {
     writeFileSync(sitemap, read(sitemap).replace('</urlset>', '  <!-- release:' + commit + ' -->\n</urlset>'));
   }
   const active = new Set(rows.map(t=>t.slug));
-  if (process.env.V2_ENABLED === '1' && active.has('the-locker')) {
-    const js = join(out,'js/templates.js');
-    writeFileSync(js,read(js).replace('const lockerEnabled = false','const lockerEnabled = true'));
-    const locker = join(out,'templates/the-locker/index.html');
-    writeFileSync(locker,read(locker).replace('href="/create-memory?template=the-locker">Create this memory','href="/studio">Try Demo'));
-  }
   if (process.env.V2_ENABLED === '1') {
+    const js = join(out,'js/templates.js');
+    const enabled = Object.keys(editions).filter(slug=>active.has(slug));
+    writeFileSync(js,read(js).replace('const lockerEnabled = false','const lockerEnabled = true')
+      .replace('const studioSlugs = []','const studioSlugs = '+JSON.stringify(enabled)));
+    for(const slug of enabled){
+      const page=join(out,'templates',slug,'index.html');
+      const url=slug==='the-locker'?'/studio':'/studio?template='+slug;
+      const original='href="/create-memory?template='+slug+'">Create this memory</a>'
+      writeFileSync(page,read(page).replace(original,'href="'+url+'">Try Demo</a>'));
+    }
     for (const name of ['index.html','templates.html']) {
       const page=join(out,name);
       writeFileSync(page,read(page)

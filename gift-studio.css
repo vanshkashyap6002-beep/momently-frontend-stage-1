@@ -1,0 +1,49 @@
+main.workspace{display:grid;width:100%;max-width:none;height:calc(100dvh - 72px);grid-template-columns:clamp(320px,30vw,440px) minmax(0,1fr);gap:0;margin:0;padding:0}
+main.workspace .editor{width:100%;min-width:0;height:100%;overflow:auto;overscroll-behavior:contain;padding:24px clamp(16px,2vw,32px) 48px;scrollbar-width:thin;scrollbar-color:#be948d transparent}
+.workspace fieldset,.workspace .pair>*{min-width:0}
+.workspace .editor h1{font-size:34px;margin:8px 0}
+.steps{display:block;margin:10px 0;font-size:13px;color:#72534d}
+.steps b{color:var(--wine)}
+.workspace .monitor{position:relative;height:100%;min-height:0;padding:8px 18px 12px;gap:6px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto}
+.monitor .liveTitle,.monitor .device{width:100%;max-width:none;grid-column:1/-1}
+.monitor .liveTitle{justify-content:space-between;font-weight:600}
+.liveTitle button,.giftQR summary,.qrOptions button{min-height:44px;color:var(--wine);cursor:pointer}
+.monitor .device{height:100%;justify-self:center}
+.monitor .device iframe{pointer-events:auto;border:none}
+.monitor .scenes{width:100%;justify-content:start;flex-wrap:wrap}
+.monitor .scenes button{min-height:42px}
+.monitor .widePreview{display:flex;background:var(--wine);color:white;min-height:44px;align-items:center;justify-content:center;gap:6px;margin:0;padding:10px 16px}
+.reviewBar{position:relative}
+.reviewBar span{position:absolute;bottom:100%;right:0;padding:10px;background:white;color:#811b32;width:min(300px,90vw);border-radius:12px}
+.workspace .monitor[data-expanded=true]{position:fixed;inset:0;z-index:1000;padding:0 8px 6px;border-radius:0}
+.giftQR{margin:16px 0;padding:12px;border:1px solid #ead7ca;border-radius:18px;background:#fffaf5;text-align:center}
+.giftQR summary{line-height:44px;font-weight:600}
+.qrOptions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.qrOptions button{border-radius:24px;padding:6px 12px}
+.qrOptions [aria-pressed=true]{background:var(--wine);color:white}
+.giftQR>svg{display:block;width:min(100%,300px);margin:12px auto}
+.giftQR small{display:block;margin:12px auto;max-width:36ch}
+@media(max-width:740px){
+ main.workspace{height:calc(100dvh - 60px);grid-template-columns:100%;grid-template-rows:48% 52%}
+ main.workspace .editor{grid-row:2;padding:16px 18px 60px}
+ .workspace .editor :is(input,textarea,select,button){scroll-margin-top:10px;font-size:16px}
+ .workspace .monitor{padding:0 10px 4px;grid-row:1;gap:3px;grid-template-columns:1fr}
+ .monitor .liveTitle{padding-right:144px;font-size:12px}
+ .monitor .liveTitle button{font-size:13px;padding:0 4px}
+ .monitor .liveTitle b{display:none}
+ .monitor .reviewBar{position:absolute;right:8px;top:2px}
+ .monitor .widePreview{font-size:13px;padding:6px 11px;min-height:40px}
+ .monitor .device{width:min(100%,max(152px,calc(26dvh - 38px)));border-width:2px;border-radius:9px}
+ .monitor[data-expanded=true] .device{width:100%}
+ .monitor .scenes{justify-content:space-evenly;flex-wrap:nowrap}
+ .monitor .scenes button{padding:4px 8px;font-size:13px}
+ .experience .ribbon{gap:5px}
+ .experience .ribbon .primary{padding:10px;font-size:13px;min-height:44px}
+}
+@media(max-height:520px) and (max-width:740px){
+ main.workspace{height:auto;grid-template-rows:340px auto}
+ main.workspace .editor{height:auto}
+}
+@media(max-width:360px){.monitor .liveTitle span,.experience .ribbon b{display:none}}
+@media(max-width:740px){.monitor[data-expanded=true] .liveTitle span{display:none}}
+

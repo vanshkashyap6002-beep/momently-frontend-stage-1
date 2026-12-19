@@ -1,12 +1,31 @@
-import React,{useMemo,useRef,useEffect} from 'react'
-import {renderGift} from './server/v2/gift.mjs'
+import React,{useState,useMemo,useRef,useEffect} from 'react'
+import {renderGift,templateFor} from './server/v2/gift.mjs'
 import {Eye} from 'lucide-react'
 
 // Leave the real Locker document mounted while editing. Only replace its
 // contents on screen changes, never restart the animation for each keystroke.
-export default function Live({shell,gift,scene,setScene,index,code,preview,disabled}){
+export default function Live({error,shell,gift,scene,setScene,index,code,preview,disabled}){
   const frame=useRef(null)
+  const [expanded,expand]=useState(false)
+  useEffect(()=>{
+    const node=frame.current,box=node.parentElement
+    function fit(){
+      const w=box.clientWidth,h=box.clientHeight
+      if(!w||!h)return
+      const mobile=window.innerWidth<=740
+      const scale=expanded?1:Math.min(1,w/(mobile?390:840),h/(mobile?780:670))
+      Object.assign(node.style,{width:w/scale+'px',height:h/scale+'px',transform:'scale('+scale+')',transformOrigin:'top left'})
+    }
+    const resize=new ResizeObserver(fit)
+    resize.observe(box);fit()
+    const escape=e=>{if(e.key==='Escape')expand(false)}
+    window.addEventListener('keydown',escape)
+    return ()=>{resize.disconnect();window.removeEventListener('keydown',escape)}
+  },[expanded])
+  const locker=templateFor(gift)==='the-locker'
+  const scenes=locker?['Locker','Letter','Photos','Wish','Cake']:templateFor(gift)==='the-unfolding'?['Cover','Letter','Wish']:['Cover','Letter','Photos','Wish']
   const html=useMemo(()=>{
+    if(!locker)return renderGift(shell,{...gift,music:null},{scene,index})
     const source=renderGift(shell,{...gift,music:null})
     const intro='<style>footer,#start,#doorStart,#manual,#microphone,#micstatus,#candlearea{display:none!important}body{pointer-events:none}header{margin:0 auto!important;padding:10px!important}.greeting{margin:0 auto!important;padding-top:12px!important}#hello{font-size:clamp(24px,6vw,42px)!important}#scene{margin-top:8px!important}#memorydialog{max-height:90vh;overflow:auto}#close,.album-nav{display:none!important}#memorydialog::backdrop{background:#35221977;backdrop-filter:blur(5px)}.modal-photo{max-height:47vh}#final{padding:8px!important}</style>'
     let script=''
@@ -19,8 +38,9 @@ export default function Live({shell,gift,scene,setScene,index,code,preview,disab
     }
     const fit='<style>html,body{overflow:hidden;scrollbar-width:none}#memorydialog[open]{position:fixed;inset:0;margin:auto;max-height:94vh;overflow:auto;padding:18px;scrollbar-width:none;z-index:20;box-shadow:0 0 0 100vmax #35221975}body:has(dialog[open]) main{filter:blur(5px)}.modal-photo{max-height:48vh;margin-top:6px}.modal-copy,.caption{margin:8px 0;line-height:1.5}@media(max-height:480px){.cake{height:49vh!important;margin:0 auto!important}.cake svg{max-height:48vh}#final h1{font-size:24px;margin:0}#cakegreeting{margin:0}}</style>'
     return source.replace('</head>',intro+fit+'</head>').replace('</body>','<script>'+script+'</script></body>')
-  },[shell,scene,index,gift.photos,gift.cake])
+  },[shell,scene,index,gift.photos,gift.cake,locker?null:gift])
   function update(){
+    if(!locker)return
     const doc=frame.current?.contentDocument
     if(!doc)return
     const set=(sel,value)=>{const el=doc.querySelector(sel);if(el&&el.textContent!==value){
@@ -35,10 +55,10 @@ export default function Live({shell,gift,scene,setScene,index,code,preview,disab
     set('#cakegreeting','Happy birthday, '+gift.name+'!')
   }
   useEffect(update,[gift,scene,index])
-  return <aside className="monitor">
-    <div className="liveTitle"><span>● Live preview</span><b>Code {code||'DDMM'}</b></div>
-    <div className="device"><iframe tabIndex={-1} ref={frame} title="Live Locker" srcDoc={html} onLoad={update}/></div>
-    <div className="scenes">{['Locker','Letter','Photos','Wish','Cake'].map(k=><button key={k} aria-pressed={scene===k} onClick={()=>setScene(k)}>{k}</button>)}</div>
-    <button disabled={disabled} className="outline widePreview" onClick={preview}><Eye/> Preview My Gift</button>
+  return <aside className="monitor" data-expanded={expanded}>
+    <div className="liveTitle"><span>Live preview</span><button onClick={()=>expand(!expanded)}>{expanded?"Back to editing":"Expand ↗"}</button>{locker&&<b>Code {code||'DDMM'}</b>}</div>
+    <div className="device"><iframe ref={frame} title={locker?'Live Locker':'Live gift'} srcDoc={html} onLoad={update}/></div>
+    <div className="scenes">{scenes.map(k=><button key={k} aria-pressed={scene===k} onClick={()=>setScene(k)}>{k}</button>)}</div>
+    <div className="reviewBar">{error&&<span role="alert">{error}</span>}<button disabled={disabled} className="outline widePreview" onClick={preview}><Eye/> Review my gift</button></div>
   </aside>
 }

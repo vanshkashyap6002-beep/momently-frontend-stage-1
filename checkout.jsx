@@ -1,3 +1,4 @@
+import {templates,templateFor} from './server/v2/gift.mjs'
 import React,{useEffect,useState} from 'react'
 
 export async function request(path,data){
@@ -77,7 +78,7 @@ export default function Checkout({draft,back,done}){
       <label>Coupon code<input value={input} placeholder={real?'Enter a coupon':'Try CHERMO20'} onChange={e=>setInput(e.target.value.trim().toUpperCase())}/></label>
       <div className="row"><button type="button" onClick={()=>update(input)}>Apply code</button>
       {applied&&<button type="button" onClick={()=>update('')}>Remove</button>}</div>
-      {q&&<div className="summary"><div className="row">The Locker <span>{money(q.original)}</span></div>
+      {q&&<div className="summary"><div className="row">{templates[templateFor(draft.gift)].name} <span>{money(q.original)}</span></div>
         {q.code&&<div className="row">{q.code} {q.automatic?'· automatic':''}<span>−{money(q.original-q.payable)}</span></div>}
         <small role="status">{q.message}</small></div>}
     </fieldset>}

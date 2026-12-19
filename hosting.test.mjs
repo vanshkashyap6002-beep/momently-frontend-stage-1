@@ -25,10 +25,10 @@ test('standalone simulator cannot replace the shared Render server',()=>{
 
 test('Hosted links need the exact path, a live order and a matched payment',async()=>{
   const order={token:'test-token',slug:'a-gift',live:false,mode:'razorpay_live',chermo_v2_payments:null}
-  const query={select(){return this},eq(k,v){assert.equal(order[k],v);return this},maybeSingle(){return {data:order}}}
+  const query={select(){this.row=order;return this},eq(k,v){if(order[k]!==v)this.row=null;return this},maybeSingle(){return {data:this.row}}}
   const orders=cloudOrders({from:()=>query},null,true,true)
   const path=giftPath(order,true)
-  assert.match(path,/^\/m\/a-gift\/[0-9a-f]{32}$/)
+  assert.match(path,/^\/m\/a-gift\/[\w-]{22}$/)
   assert.equal(await recipientFor(path,orders,true),null)
   order.live=true
   assert.equal(await recipientFor(path,orders,true),null)
@@ -40,4 +40,35 @@ test('Hosted links need the exact path, a live order and a matched payment',asyn
   assert.equal(await recipientFor(giftPath({...order,token:'another'},true),orders,true),null)
   assert.equal((await recipientFor(path,orders,true)).slug,'a-gift')
   assert.equal(giftPath({...order,rev:8},true),path)
+  const legacy='/m/a-gift/'+Buffer.from(path.split('/').pop(),'base64url').toString('hex')
+  assert.equal((await recipientFor(legacy,orders,true)).slug,'a-gift')
+})
+
+test('Aliases require a paid gift and editing them preserves legacy access',async()=>{
+  const row={draft:'mine',mode:'simulation',token:'private',live:true,slug:'orig',share_alias:null}
+  const other={...row,draft:'other',token:'other',slug:'taken'}
+  const client={from(){
+    let rows=[row,other],patch
+    return {select(){return this},eq(k,v){rows=rows.filter(r=>r[k]===v);return this},
+      update(value){patch=value;return this},maybeSingle(){
+        if(patch&&rows.length)Object.assign(rows[0],patch)
+        return {data:rows[0]||null}
+      }}
+  }}
+  const orders=cloudOrders(client,null,false)
+  assert.deepEqual(await orders.customLink('new',{alias:'draft',checkOnly:true},true),{available:true})
+  assert.deepEqual(await orders.customLink('new',{alias:'taken',checkOnly:true},true),{available:false})
+  const set=(alias,checkOnly=false)=>orders.customLink('mine',{alias,checkOnly},true)
+  await assert.rejects(set('test'),/Publish/)
+  row.chermo_v2_payments={token:row.token}
+  await assert.rejects(set('../bad'),/lowercase/)
+  assert.deepEqual(await set('taken',true),{available:false})
+  await assert.rejects(set('taken'),/taken/)
+  const original=giftPath(row,true)
+  const {link}=await set('for-you')
+  assert.equal((await recipientFor(link,orders,true)).token,row.token)
+  await set('with-love')
+  assert.equal(await recipientFor(link,orders,true),null)
+  assert.equal((await recipientFor(original,orders,true)).token,row.token)
+  assert.equal(await recipientFor(original.replace('orig','with-love'),orders,true),null)
 })
