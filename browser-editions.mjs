@@ -13,7 +13,11 @@ const loaders={
 }
 const loaded=new Map()
 export async function prepare(template){
-  if(template==='the-locker')return fetch('/locker-shell.txt').then(r=>r.text())
+  if(template==='the-locker'){
+    const res=await fetch('/locker-shell.txt',{signal:AbortSignal.timeout(45000)})
+    if(!res.ok)throw Error('The Locker couldn’t load. Please try again.')
+    return res.text()
+  }
   loaded.set(template,await loaders[template]())
   return ''
 }

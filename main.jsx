@@ -1,3 +1,4 @@
+import {Envelope} from './gift-motion.jsx'
 import React,{useState,useEffect,useRef} from 'react'
 import {Eye,LockKeyhole,Music2,Plus,X,Check} from 'lucide-react'
 import '@fontsource/dm-sans/latin-400.css'
@@ -142,7 +143,7 @@ export default function Editor({initial,shell,share}){
           <div className="row"><b>Photos {(template==='winter-album'||template==='the-gift-you-almost-forgot')&&(samples?'· Up to '+limit:photos.length+' / '+limit)}</b>{samples?<small>Add yours to replace samples</small>:photos.length>1&&<button onClick={()=>{
             change({photos:photos.filter((_,i)=>i!==index),captions:captions.filter((_,i)=>i!==index)});select(0);see('Photos')
           }}>Remove selected</button>}</div>
-          <div className="thumbs">{photos.map((p,i)=><button key={i} aria-pressed={i===index} aria-label={'View photo '+(i+1)} onClick={()=>{select(i);see('Photos')}}><img src={p} alt=""/></button>)}
+          <div className="thumbs">{photos.map((p,i)=><button key={i} aria-pressed={i===index} aria-label={'View photo '+(i+1)} onClick={()=>{select(i);see('Photos')}}><img key={p} src={p} alt=""/></button>)}
           {(samples||photos.length<limit)&&<label className="add"><Plus/><input type="file" aria-label="Add photos" multiple accept="image/png,image/jpeg,image/webp" onChange={e=>upload(e)}/></label>}</div>
           <label>Caption for photo {index+1}<input placeholder="What do you remember?" value={captions[index]} maxLength={110} onFocus={()=>see('Photos')} onChange={e=>change({captions:captions.map((c,i)=>index===i?e.target.value:c)})}/></label>
           </>}<label>{locker?'Birthday wish':'Closing note'}<textarea rows={2} maxLength={350} {...edit('closing','Wish')}/></label>
@@ -163,7 +164,7 @@ export default function Editor({initial,shell,share}){
       <button className="primary" onClick={()=>go('checkout')}>{locked?'Review changes':'Continue to payment'}</button></div>
       <iframe title="Preview My Gift" srcDoc={renderGift(shell,approved.gift)}/></div>}
     {screen==='checkout'&&<section className="paper"><Checkout draft={approved} back={back} done={path=>{setSharePath(path);go('share')}}/></section>}
-    {screen==='share'&&<section className="paper"><h1>For {approved.gift.name}, with love.</h1><p>{locker&&'Open the gift with '+code+'. '}Anyone with the link can see the gift without signing in. {location.hostname==='localhost'&&'Local links work on this computer only.'}</p>{sharePath&&share(sharePath,approved.gift.name)}
+    {screen==='share'&&<section className="paper"><Envelope/><h1>For {approved.gift.name}, with love.</h1><p>{locker&&'Open the gift with '+code+'. '}Anyone with the link can see the gift without signing in. {location.hostname==='localhost'&&'Local links work on this computer only.'}</p>{sharePath&&share(sharePath,approved.gift.name)}
       <a href="/my-gifts">My Gifts →</a></section>}
   </>
 }

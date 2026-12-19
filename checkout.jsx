@@ -2,10 +2,13 @@ import {templates,templateFor} from './server/v2/gift.mjs'
 import React,{useEffect,useState} from 'react'
 
 export async function request(path,data){
-  const delays=path==='auth/me'&&!data?[2000,5000,10000,15000,15000,15000]:[]
-  const options=data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{}
+  const delays=path==='auth/me'&&!data?[1000,2500,5000]:[]
+  // One deadline across retries. Never replay writes or payment requests.
+  const signal=data?null:AbortSignal.timeout(45000)
+  const options=data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{signal}
   for(const delay of [...delays,0]){
     const res=await fetch('/api/v2/'+path,options).catch(()=>null)
+    if(signal?.aborted)throw Error('CHERMO is taking longer than usual. Please try again.')
     if(delay&&(!res||[502,503,504].includes(res.status))){
       await new Promise(resolve=>setTimeout(resolve,delay))
       continue
@@ -32,6 +35,22 @@ async function pay(order){
   })
 }
 const money=p=>'₹'+(p/100).toFixed(2)
+function DiscountTotal({original,payable}){
+  const [amount,setAmount]=useState(payable)
+  useEffect(()=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const start=performance.now()
+    let frame
+    function tick(now){
+      const remaining=Math.max(0,1-(now-start)/360)
+      setAmount(Math.round(payable+(original-payable)*remaining**3))
+      if(remaining)frame=requestAnimationFrame(tick)
+    }
+    frame=requestAnimationFrame(tick)
+    return ()=>cancelAnimationFrame(frame)
+  },[original,payable])
+  return <strong className="row">Total <span aria-hidden="true">{money(amount)}</span><span className="exactPrice">{money(payable)}</span></strong>
+}
 export default function Checkout({draft,back,done}){
   const {id,rev,order}=draft
   const [q,setQ]=useState(null),[input,setInput]=useState(''),[applied,setApplied]=useState('')
@@ -80,6 +99,7 @@ export default function Checkout({draft,back,done}){
       {applied&&<button type="button" onClick={()=>update('')}>Remove</button>}</div>
       {q&&<div className="summary"><div className="row">{templates[templateFor(draft.gift)].name} <span>{money(q.original)}</span></div>
         {q.code&&<div className="row">{q.code} {q.automatic?'· automatic':''}<span>−{money(q.original-q.payable)}</span></div>}
+        {q.code&&<DiscountTotal key={q.code} original={q.original} payable={q.payable}/>}
         <small role="status">{q.message}</small></div>}
     </fieldset>}
     {!order?.live&&real&&<p role="alert"><strong>Live Razorpay · {money(order?.amount??q?.payable)}</strong><br/>{q?.trial&&'Private Locker test. '}Real payment. {local?'This link only works on this computer.':'After payment, anyone with the link can open your gift.'}</p>}

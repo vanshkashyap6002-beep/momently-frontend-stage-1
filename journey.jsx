@@ -10,6 +10,7 @@ import {AliasEditor,randomSlug} from './gift-link.jsx'
 import './journey.css'
 import './gift-studio.css'
 import GiftQR from './gift-qr.jsx'
+import {LoadingGift} from './gift-motion.jsx'
 
 export async function fileData(blob){
   return new Promise((resolve,reject)=>{
@@ -32,7 +33,12 @@ async function sample(template){
     paths.push('/winter-samples/photo-03.jpg','/winter-samples/photo-06.jpg','/winter-samples/photo-09.jpg')
   }
   if(template==='the-little-box')paths.push('/winter-samples/photo-03.jpg','/winter-samples/photo-06.jpg')
-  const photos=await Promise.all(paths.map(async path=>fileData(await (await fetch(path)).blob())))
+  const signal=AbortSignal.timeout(45000)
+  const photos=await Promise.all(paths.map(async path=>{
+    const response=await fetch(path,{signal})
+    if(!response.ok)throw Error('Sample photos couldn’t load. Please try again.')
+    return fileData(await response.blob())
+  }))
   return {template,name:'Ananya',message:template==='the-unfolding'?"not listening when it mattered most.\nhow much it cost you to keep bringing it up.\nto actually hear you next time.":'My favourite place is wherever you are.',closing:template==='the-unfolding'?'Can we start again?':'I hope this year brings you as much joy as you bring me.',cake:'chocolate',date:'2026-12-25',photos,samples:true,captions:photos.map(()=>''),music:null,musicName:'',slug:randomSlug()}
 }
 function Header({email}){
@@ -81,7 +87,7 @@ function Share({path,name}){
   const url=location.origin+path
   return <><div className="share"><a href={url}>{url}</a><button className="outline" onClick={async()=>{
     try{await navigator.clipboard.writeText(url);set('Copied')}catch{set('Select and copy the link')}
-  }}><Copy/>{label}</button></div><GiftQR key={url} url={url} name={name}/></>
+  }}><span aria-live="polite">{label==='Copied'?<Check className="giftCheck"/>:<Copy/>} {label}</span></button></div><GiftQR key={url} url={url} name={name}/></>
 }
 function Gifts({items}){
   return <section className="shelf"><div className="row"><h1>My Gifts</h1><a className="outline" href="/studio">Try Demo</a></div>
@@ -102,32 +108,42 @@ function Demo({shell,gift}){
     <a className="primary" href={editPath(template)}>Make It Mine <ArrowRight/></a></div>
     <iframe title={templates[template].name+' demo'} srcDoc={renderGift(shell,gift)}/></div>
 }
+function DemoHeader({account}){
+  const [email,setEmail]=useState(null)
+  useEffect(()=>{account.then(setEmail)},[account])
+  return <Header email={email}/>
+}
 async function start(){
   const path=location.pathname,params=new URLSearchParams(location.search)
   if(path==='/my-gifts'&&params.has('recover'))return <Recovery reset/>
   const template=params.get('template')||'the-locker'
   if(!Object.hasOwn(templates,template))throw Error('This design is unavailable. Choose another template.')
   document.title=(path==='/my-gifts'?'My Gifts':templates[template].name)+' · CHERMO'
+  if(['/studio','/studio.html'].includes(path)){
+    const account=request('auth/me').then(user=>user.email).catch(()=>null)
+    const [shell,gift]=await Promise.all([prepare(template),sample(template)])
+    return <><DemoHeader account={account}/><Demo shell={shell} gift={gift}/></>
+  }
   const {email,cloud,google}=await request('auth/me')
   const id=params.get('id')
   const withHeader=view=><><Header email={email}/>{view}</>
-  if(['/studio','/studio.html'].includes(path))return withHeader(<Demo shell={await prepare(template)} gift={await sample(template)}/>)
   if(!email)return withHeader(<Login template={template} cloud={cloud} google={google} next={path==='/edit'?path+location.search:'/my-gifts'}/>)
   if(path==='/edit'){
     let data
     if(id)data=await request('draft?id='+encodeURIComponent(id))
     else{
-      const gift=await sample(template)
+      const [gift,shell]=await Promise.all([sample(template),prepare(template)])
       data={gift,...await request('save',{patch:gift})}
+      data.shell=shell
       history.replaceState(null,'','/edit?id='+data.id)
     }
     document.title=templates[templateFor(data.gift)].name+' · CHERMO'
-    return <Editor initial={data} shell={await prepare(templateFor(data.gift))} share={(path,name)=><Share path={path} name={name}/>}/>
+    return <Editor initial={data} shell={data.shell??await prepare(templateFor(data.gift))} share={(path,name)=><Share path={path} name={name}/>}/>
   }
   return withHeader(<Gifts items={await request('drafts')}/>)
 }
 const root=createRoot(document.getElementById('root'))
-const loading=setTimeout(()=>root.render(<div className="shelf" role="status">Getting your memories ready… This can take a minute.</div>),600)
+const loading=setTimeout(()=>root.render(<LoadingGift/>),180)
 start().then(view=>root.render(view)).catch(err=>root.render(<div className="shelf">
   <p role="alert">{err.message}</p>
   <button className="primary" onClick={()=>location.reload()}>Try again</button> <a href="/my-gifts">My Gifts</a>
