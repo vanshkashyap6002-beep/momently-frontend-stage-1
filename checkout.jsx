@@ -1,10 +1,19 @@
 import React,{useEffect,useState} from 'react'
 
 export async function request(path,data){
-  const res=await fetch('/api/v2/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
-  const result=await res.json()
-  if(!res.ok)throw Error(result.error||'Please retry.')
-  return result
+  const delays=path==='auth/me'&&!data?[2000,5000,10000,15000,15000,15000]:[]
+  const options=data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{}
+  for(const delay of [...delays,0]){
+    const res=await fetch('/api/v2/'+path,options).catch(()=>null)
+    if(delay&&(!res||[502,503,504].includes(res.status))){
+      await new Promise(resolve=>setTimeout(resolve,delay))
+      continue
+    }
+    const result=res&&await res.json().catch(()=>null)
+    if(!result)throw Error('We couldn’t reach CHERMO. Please try again in a moment.')
+    if(!res.ok)throw Error(result.error||'Please retry.')
+    return result
+  }
 }
 async function pay(order){
   if(!order.key)return {simulate:true}

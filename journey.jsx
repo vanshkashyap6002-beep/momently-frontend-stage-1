@@ -104,5 +104,9 @@ async function start(){
   return withHeader(<Gifts items={await request('drafts')}/>)
 }
 const root=createRoot(document.getElementById('root'))
-start().then(view=>root.render(view)).catch(err=>root.render(<div className="shelf"><p role="alert">{err.message}</p><a href="/my-gifts">My Gifts</a></div>))
+const loading=setTimeout(()=>root.render(<div className="shelf" role="status">Getting your memories ready… This can take a minute.</div>),600)
+start().then(view=>root.render(view)).catch(err=>root.render(<div className="shelf">
+  <p role="alert">{err.message}</p>
+  <button className="primary" onClick={()=>location.reload()}>Try again</button> <a href="/my-gifts">My Gifts</a>
+</div>)).finally(()=>clearTimeout(loading))
 
