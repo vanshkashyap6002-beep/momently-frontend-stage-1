@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const site=process.argv.includes('--site')
 const output=site?'.local/studio-build':'dist'
-await build({configFile:false,resolve:{alias:{'./editions.mjs':fileURLToPath(new URL('./browser-editions.mjs',import.meta.url))}},envDir:false,publicDir:'server/v2/public',build:{outDir:output}})
+await build({define:{__STUDIO_RELEASES__:JSON.stringify(process.env.CHERMO_STUDIO_ENABLED==='1')},configFile:false,resolve:{alias:{'./editions.mjs':fileURLToPath(new URL('./browser-editions.mjs',import.meta.url))}},envDir:false,publicDir:'server/v2/public',build:{outDir:output}})
 cpSync(output+'/index.html',output+'/studio.html')
 let target='public-dist'
 if(site&&process.argv.includes('--fixture')){
@@ -53,4 +53,10 @@ if(site){
   for(const name of ['studio.html','assets','winter-samples','album-samples','locker-shell.txt','print-1.webp','print-3.webp','train-afternoon.webp','the-locker.webp']){
     cpSync(output+'/'+name,target+'/'+name,{recursive:true})
   }
+}
+
+if(process.env.CHERMO_STUDIO_ENABLED==='1'){
+  const outDir=fileURLToPath(new URL('./'+(site?target:output)+'/admin/studio',import.meta.url))
+  await build({root:'admin-studio',base:'/admin/studio/',configFile:false,envDir:false,
+    resolve:{alias:{'./editions.mjs':fileURLToPath(new URL('./browser-editions.mjs',import.meta.url))}},build:{outDir,emptyOutDir:true}})
 }

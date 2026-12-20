@@ -1,0 +1,9 @@
+.customGift{display:grid;gap:16px;padding:12px;height:88dvh;background:#faf5ed;color:#55142a}
+.customGift.editing{grid-template-columns:clamp(260px,25vw,360px) 1fr}
+.customGift>section,.customGift>div{min-width:0;overflow:auto;background:white;border-radius:16px;padding:14px}
+.customGift>div{display:flex;flex-direction:column;gap:10px}.customGift iframe{flex:1;width:100%;border:0}
+.customGift label{display:block;margin:18px 0}.customGift :is(input,textarea,select){display:block;padding:10px;width:100%;font:inherit;border:1px solid #d5c4bf;border-radius:9px}
+.customGift button:disabled{opacity:.5}.customGift .row{flex-wrap:wrap}
+@media(max-width:760px){.customGift.editing{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.customGift.editing>div{grid-row:1}.customGift{gap:6px;padding:4px}.customGift>div{padding:4px}}
+
+.customGift input[type=file]{position:static;opacity:1;height:auto;inset:auto}.customGift .gate{margin:auto;max-width:360px}.customGift input{min-width:0}

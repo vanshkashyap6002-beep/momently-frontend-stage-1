@@ -114,6 +114,10 @@ export function build(raw, out = 'public-dist') {
   if (process.env.V2_ENABLED === '1') {
     const js = join(out,'js/templates.js');
     const enabled = Object.keys(editions).filter(slug=>active.has(slug));
+    if(process.env.CHERMO_STUDIO_ENABLED==='1')for(const t of raw){
+      if(t.studioDesign&&!Object.hasOwn(editions,t.studioDesign)&&!/^studio-[a-f0-9-]{36}$/.test(t.studioDesign))continue;
+      if((t.studioDesign||/^studio-[a-f0-9-]{36}$/.test(t.slug))&&!enabled.includes(t.slug))enabled.push(t.slug);
+    }
     writeFileSync(js,read(js).replace('const lockerEnabled = false','const lockerEnabled = true')
       .replace('const studioSlugs = []','const studioSlugs = '+JSON.stringify(enabled)));
     for(const slug of enabled){
@@ -127,6 +131,12 @@ export function build(raw, out = 'public-dist') {
       writeFileSync(page,read(page)
         .replace('<span data-auth-slot>', '<a class="btn btn-ghost btn-sm" href="/my-gifts">My Gifts</a> <span data-auth-slot>')
         .replace('<span data-auth-slot-mobile>', '<a href="/my-gifts">My Gifts</a><span data-auth-slot-mobile>'));
+    }
+    if (process.env.CHERMO_STUDIO_ENABLED === '1') {
+      for (const file of ['orders.html','admin-templates.html']) {
+        const adminPage=join(out,'admin',file);
+        writeFileSync(adminPage,read(adminPage).replace('<nav class="admin-nav">','<nav class="admin-nav"><a href="/admin/studio/">Admin Studio</a>'));
+      }
     }
     const admin=join(out,'admin/orders.html');
     writeFileSync(admin,read(admin).replace('id="locker-orders" hidden','id="locker-orders"'));

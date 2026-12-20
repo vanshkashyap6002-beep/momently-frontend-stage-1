@@ -1,3 +1,4 @@
+import {imported,customDemo,customEditor} from './custom-gift.jsx'
 import {prepare} from './browser-editions.mjs'
 import React,{useState,useEffect,useMemo,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -21,7 +22,7 @@ export async function fileData(blob){
   })
 }
 const editPath=slug=>slug==='the-locker'?'/edit':'/edit?template='+encodeURIComponent(slug)
-const artwork=slug=>slug==='the-locker'?'/the-locker.webp':'/assets/template-previews/'+(slug==='the-gift-you-almost-forgot'?'christmas':slug)+'.webp'
+const artwork=slug=>imported(slug)?'/admin/studio/sample.webp':slug==='the-locker'?'/the-locker.webp':'/assets/template-previews/'+(slug==='the-gift-you-almost-forgot'?'christmas':slug)+'.webp'
 async function sample(template){
   const paths=template==='the-unfolding'?[]:
     template==='summer-album'?['coast','town','detail','sea','sunset'].map(n=>'/album-samples/'+n+'.jpg'):
@@ -68,7 +69,7 @@ function Login({next,cloud,google,template}){
     catch(err){setError(err.message);setBusy(false)}
   }
   return <div className="loginPage" style={{'--login-art':'url('+artwork(template)+')'}}><form className="paper" onSubmit={submit}>
-    <div className="eyebrow"><LockKeyhole/> {next.startsWith('/edit')?templates[template].name:'My Gifts'}</div>
+    <div className="eyebrow"><LockKeyhole/> {next.startsWith('/edit')?(templates[template]?.name||'Personalized gift'):'My Gifts'}</div>
     <h1>{register?'Create an account':'Sign in'}</h1>
     <p>{next.startsWith('/edit')?'Your gift is waiting. We’ll save your edits as you go.':'Return to your private drafts and published gifts.'}</p>
     {google&&<button type="button" className="outline" disabled={busy} onClick={withGoogle}>Continue with Google</button>}
@@ -96,17 +97,17 @@ function Gifts({items}){
     {items.map(item=><article key={item.id} className="entry">
       <img src={artwork(templateFor(item))} alt=""/>
       <div><div className="eyebrow">{item.live?(item.rev===item.approved?'Published':'Published · private changes'):item.paid?'Paid · publishing pending':item.approved?'Checkout started':'Private draft'}</div>
-      <h2>{item.name||'Untitled'}{item.template&&' · '+templates[templateFor(item)].name}</h2>
+      <h2>{item.name||'Untitled'}{item.template&&' · '+(templates[templateFor(item)]?.name||'Studio gift')}</h2>
       {item.live===1&&<AliasEditor item={item} Share={Share}/>}
       <a href={'/edit?id='+item.id}>{item.approved&&!item.live?'Check payment & resume':item.live?'Edit gift':'Continue editing'} →</a></div>
     </article>)}
   </section>
 }
-function Demo({shell,gift}){
+function Demo({shell,gift,listing}){
   const template=templateFor(gift)
   return <div className="experience"><div className="ribbon"><span>Try Demo {template==='the-locker'&&<b>· Code 2512</b>}</span>
-    <a className="primary" href={editPath(template)}>Make It Mine <ArrowRight/></a></div>
-    <iframe title={templates[template].name+' demo'} srcDoc={renderGift(shell,gift)}/></div>
+    <a className="primary" href={editPath(listing||template)}>Make It Mine <ArrowRight/></a></div>
+    <iframe title={(templates[template]?.name||'Personalized gift')+' demo'} srcDoc={renderGift(shell,gift)}/></div>
 }
 function DemoHeader({account}){
   const [email,setEmail]=useState(null)
@@ -116,13 +117,22 @@ function DemoHeader({account}){
 async function start(){
   const path=location.pathname,params=new URLSearchParams(location.search)
   if(path==='/my-gifts'&&params.has('recover'))return <Recovery reset/>
-  const template=params.get('template')||'the-locker'
-  if(!Object.hasOwn(templates,template))throw Error('This design is unavailable. Choose another template.')
-  document.title=(path==='/my-gifts'?'My Gifts':templates[template].name)+' · CHERMO'
+  const listing=params.get('template')||'the-locker'
+  const fresh=['/studio','/studio.html','/edit'].includes(path)&&!params.has('id')
+  const managed=typeof __STUDIO_RELEASES__!=='undefined'&&__STUDIO_RELEASES__
+  const key=params.get('sample')
+  if(managed&&path==='/studio'&&Object.hasOwn(templates,key)){
+    const [shell,gift]=await Promise.all([prepare(key),sample(key)])
+    return <iframe title="Sample" sandbox="allow-scripts" style={{height:'100dvh',width:'100%',border:0}} srcDoc={renderGift(shell,gift)}/>
+  }
+  const template=fresh&&managed?(await request('edition?slug='+encodeURIComponent(listing))).key:listing
+  if(!imported(template)&&!Object.hasOwn(templates,template))throw Error('This design is unavailable. Choose another template.')
+  document.title=(path==='/my-gifts'?'My Gifts':(templates[template]?.name||'Personalized gift'))+' · CHERMO'
   if(['/studio','/studio.html'].includes(path)){
+    if(imported(template))return customDemo(listing)
     const account=request('auth/me').then(user=>user.email).catch(()=>null)
     const [shell,gift]=await Promise.all([prepare(template),sample(template)])
-    return <><DemoHeader account={account}/><Demo shell={shell} gift={gift}/></>
+    return <><DemoHeader account={account}/><Demo shell={shell} gift={gift} listing={listing}/></>
   }
   const {email,cloud,google}=await request('auth/me')
   const id=params.get('id')
@@ -131,12 +141,15 @@ async function start(){
   if(path==='/edit'){
     let data
     if(id)data=await request('draft?id='+encodeURIComponent(id))
+    else if(imported(template))return withHeader(await customEditor(listing,null,Share))
     else{
       const [gift,shell]=await Promise.all([sample(template),prepare(template)])
+      if(listing!==template)gift.listing=listing
       data={gift,...await request('save',{patch:gift})}
       data.shell=shell
       history.replaceState(null,'','/edit?id='+data.id)
     }
+    if(imported(data.gift.template))return withHeader(await customEditor(data.gift.template,data,Share))
     document.title=templates[templateFor(data.gift)].name+' · CHERMO'
     return <Editor initial={data} shell={data.shell??await prepare(templateFor(data.gift))} share={(path,name)=><Share path={path} name={name}/>}/>
   }
