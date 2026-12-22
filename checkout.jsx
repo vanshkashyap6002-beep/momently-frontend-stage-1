@@ -57,20 +57,21 @@ export default function Checkout({draft,back,done}){
   const [locked,setLocked]=useState(!!order),[checking,setChecking]=useState(!!order&&!order.live)
   const [busy,setBusy]=useState(false),[error,setError]=useState('')
   const local=location.hostname==='localhost'
+  const free=q?.free||order?.amount===0
   const real=!!(q?.real||order?.real)
   async function update(value){
     setBusy(true);setError('')
     try{
-      const quote=await request('quote?'+new URLSearchParams({id,code:value}))
+      const quote=value&&q?.postQuote?{...await request('quote',{id,code:value}),postQuote:true}:await request('quote?'+new URLSearchParams({id,code:value}))
       setQ(quote)
       setApplied(quote.message?'':value)
-      setInput(quote.message?'':value)
+      setInput(value)
     }catch{setError('Cannot load pricing. Retry the offer.')}
     finally{setBusy(false)}
   }
   useEffect(()=>{if(!order)update('')},[])
   async function submit(){
-    if(real&&!checking&&!order?.live&&!window.confirm('Pay '+money(order?.amount??q?.payable)+' with real money? '+(local?'This gift link works only on this computer.':'Anyone with your link can open this gift.')))return
+    if(!free&&real&&!checking&&!order?.live&&!window.confirm('Pay '+money(order?.amount??q?.payable)+' with real money? '+(local?'This gift link works only on this computer.':'Anyone with your link can open this gift.')))return
     setBusy(true);setError('')
     try{
       const checkout=await request(checking?'status':'order',{id,rev,amount:q?.payable,code:applied,update:!!order?.live,confirmLive:real})
@@ -91,23 +92,23 @@ export default function Checkout({draft,back,done}){
     <a href="/my-gifts">Return to My Gifts</a>
   </div>
   return <div className="checkout">
-    <h2>{order?.live?'Update this link':checking?'Check payment status':'Pay & Publish'}</h2>
-    <p>{order?.live?'Your existing link will show this version. No new payment.':locked?'Your price, link and approved version are locked. Check for an existing payment before resuming.':'Your gift stays private until payment is verified.'}</p>
+    <h2>{order?.live?'Update this link':checking?'Check payment status':free?'Publish for free':'Pay & Publish'}</h2>
+    <p>{order?.live?'Your existing link will show this version. No new payment.':locked?'Your price, link and approved version are locked. Check for an existing payment before resuming.':free?'Your private code covers the full price. No payment required.':'Your gift stays private until payment is verified.'}</p>
     {!locked&&q&&(!real||q.coupons)&&<fieldset disabled={busy}>
       <label>Coupon code<input value={input} placeholder={real?'Enter a coupon':'Try CHERMO20'} onChange={e=>setInput(e.target.value.trim().toUpperCase())}/></label>
       <div className="row"><button type="button" onClick={()=>update(input)}>Apply code</button>
-      {applied&&<button type="button" onClick={()=>update('')}>Remove</button>}</div>
+      {(applied||input)&&<button type="button" onClick={()=>update('')}>Remove</button>}</div>
       {q&&<div className="summary"><div className="row">{templates[templateFor(draft.gift)]?.name||draft.gift.name} <span>{money(q.original)}</span></div>
         {q.code&&<div className="row">{q.code} {q.automatic?'· automatic':''}<span>−{money(q.original-q.payable)}</span></div>}
         {q.code&&<DiscountTotal key={q.code} original={q.original} payable={q.payable}/>}
         <small role="status">{q.message}</small></div>}
     </fieldset>}
-    {!order?.live&&real&&<p role="alert"><strong>Live Razorpay · {money(order?.amount??q?.payable)}</strong><br/>{q?.trial&&'Private Locker test. '}Real payment. {local?'This link only works on this computer.':'After payment, anyone with the link can open your gift.'}</p>}
-    {!order?.live&&!real&&(order||q)&&<p>{(q?.razor||order?.razor)?'Razorpay test mode':'Simulated checkout'} · No real charge.</p>}
+    {!free&&!order?.live&&real&&<p role="alert"><strong>Live Razorpay · {money(order?.amount??q?.payable)}</strong><br/>{q?.trial&&'Private Locker test. '}Real payment. {local?'This link only works on this computer.':'After payment, anyone with the link can open your gift.'}</p>}
+    {!free&&!order?.live&&!real&&(order||q)&&<p>{(q?.razor||order?.razor)?'Razorpay test mode':'Simulated checkout'} · No real charge.</p>}
     {error&&<p role="alert">{error}</p>}
     {!locked&&!busy&&error&&<button type="button" className="outline" onClick={()=>update(input)}>Refresh offers</button>}
     <button className="primary" disabled={busy||(!locked&&(!q||input!==applied))} onClick={submit}>
-      {busy?'Please wait…':order?.live?'Publish changes':checking?'Check status & finish publishing':(locked?'Resume checkout':'Pay & Publish')+' · '+money(order?.amount??q?.payable??0)}
+      {busy?'Please wait…':order?.live?'Publish changes':checking?'Check status & finish publishing':free?'Publish for free · ₹0':(locked?'Resume checkout':'Pay & Publish')+' · '+money(order?.amount??q?.payable??0)}
     </button>
     <button className="back" disabled={busy} onClick={back}>{locked&&!order?.live?'My Gifts':'Back to editing'}</button>
   </div>

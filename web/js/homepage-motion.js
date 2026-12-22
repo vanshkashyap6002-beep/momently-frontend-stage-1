@@ -8,7 +8,7 @@ function syncFilm() {
   let active = -1;
   steps.forEach((step, i) => { if (video.currentTime >= Number(step.dataset.cue)) active = i; });
   steps.forEach((step, i) => {
-    step.classList.toggle('upcoming', started && !video.ended && i > active);
+    step.classList.toggle('complete', started && (video.ended || i < active));
     step.classList.toggle('current', started && !video.ended && i === active);
   });
   caption.textContent = started && active >= 0 && !video.ended
@@ -82,7 +82,7 @@ if (window.gsap && 'IntersectionObserver' in window) {
     register('#featured-templates-grid, #how-it-works .film', 'card');
     register('.pg > section:not([id]) .w > h2, .pg > section:has(details) :is(.eye,h2,.stk)', 'text');
     register('.pg > section:not([id]) .grid > a', 'print');
-    register('.pg details, .footer-grid > *, .footer-bottom', 'row');
+    register('.gift-flow .st, .pg details, .footer-grid > *, .footer-bottom', 'row');
 
     const running = new Map();
     const observer = new IntersectionObserver(entries => {

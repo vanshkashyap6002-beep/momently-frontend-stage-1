@@ -133,7 +133,7 @@ body{margin:0}.sec{padding-block:clamp(50px,7vw,100px)}
 #t .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #how-it-works .st h3{font-size:26px}#how-it-works .st p.mut{margin:8px 0 0}#how-it-works .st .num{color:#8a1f36}
 #how-it-works .st{transition:opacity .35s ease,transform .35s ease}
-#how-it-works .st.upcoming{opacity:0;transform:translateY(8px)}
+
 #how-it-works .st.current h3{color:#8a1f36}
 #why{position:relative;isolation:isolate;overflow:hidden}
 #why:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 45% 12%,#f0d3ce 0,transparent 56%)}
@@ -143,8 +143,8 @@ body{margin:0}.sec{padding-block:clamp(50px,7vw,100px)}
 .pulse{position:absolute;inset:2px;border:1px solid #ab5265;border-radius:50%;opacity:0}
 .spark{position:absolute;left:50%;top:50%;width:5px;height:10px;background:#ba7680;border-radius:70% 30%;opacity:0}
 #why .rule{animation:none;opacity:1}#why .stk{animation:none}
-@media(max-width:760px){#t .grid{grid-template-columns:1fr}#how-it-works .st.upcoming{opacity:1;transform:none}.why-intro .h{font-size:36px!important}}
-@media(prefers-reduced-motion:reduce){#how-it-works .st{transition:none}#how-it-works .st.upcoming{opacity:1;transform:none}}
+@media(max-width:760px){#t .grid{grid-template-columns:1fr}.why-intro .h{font-size:36px!important}}
+@media(prefers-reduced-motion:reduce){#how-it-works .st{transition:none}}
 
 #why{padding-block:clamp(40px,6vw,85px)}
 .why-board{position:relative;max-width:1000px;margin:auto}
@@ -186,3 +186,34 @@ body{margin:0}.sec{padding-block:clamp(50px,7vw,100px)}
 .pg .review-hero .btn,.pg .review-hero .btn2 {vertical-align:middle}
 #t .w > div:first-child {margin-bottom:clamp(24px,4vw,48px)!important}
 #t .w > div:last-child {margin-top:clamp(20px,3vw,40px)!important}
+
+/* Gift walkthrough and ordering FAQ */
+#how-it-works .st {
+  position:relative; gap:18px; border:0; padding:0 0 26px;
+  --flow-ink:#801e36;
+}
+#how-it-works .st:last-child {padding-bottom:0}
+#how-it-works .st .num {
+  display:grid; place-items:center; min-width:42px; height:42px; margin:0;
+  border:1px solid #b48480; border-radius:50%; background:#fff9f2;
+  color:var(--flow-ink); font-size:24px; font-weight:500;
+}
+#how-it-works .st:not(:last-child)::before {
+  content:""; position:absolute; left:20px; top:42px; bottom:0; width:2px;
+  background:linear-gradient(var(--flow-ink),var(--flow-ink)) top/100% 0% no-repeat,#d8b3ad;
+}
+#how-it-works .st.complete::before {background-size:100% 100%}
+#how-it-works .st:is(.current,.complete) .num {background:var(--flow-ink);color:#fff9f2;border-color:transparent}
+#how-it-works .st.current .num {box-shadow:0 0 0 5px #8a1f361a}
+#how-it-works .st h3 {margin:4px 0 0;font-size:clamp(22px,2vw,27px)}
+#how-it-works .st p.mut {font-size:clamp(16px,1.25vw,18px);line-height:1.52}
+.ordering-faq summary {font-size:clamp(17px,1.4vw,21px);line-height:1.4}
+.ordering-faq details[open] {background:#8a1f3608}
+.ordering-faq details :is(summary,p) {padding-left:12px;padding-right:12px}
+@media(prefers-reduced-motion:no-preference) {
+  #how-it-works .st .num,.ordering-faq details {transition:background-color .25s,color .25s,box-shadow .25s}
+  #how-it-works .st::before {transition:background-size .45s ease}
+  .ordering-faq summary::after {transition:transform .26s ease}
+  .ordering-faq details[open] p {animation:gift-answer .28s ease-out}
+}
+@keyframes gift-answer {from {opacity:0;transform:translateY(-5px)}}

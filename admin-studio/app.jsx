@@ -1,3 +1,4 @@
+import Partners from './partners.jsx'
 import Library from "./library.jsx"
 import Controls,{api} from './controls.jsx'
 import Studio from './studio.jsx'
@@ -10,7 +11,7 @@ import '@fontsource/playfair-display/latin-500.css'
 import './style.css'
 import './admin.css'
 const local=location.hostname==='localhost'
-const sections={Overview:LayoutGrid,Templates:Layers,Studio:LayoutGrid,Orders:ShoppingBag,Coupons:Ticket}
+const sections={Overview:LayoutGrid,Templates:Layers,Studio:LayoutGrid,Orders:ShoppingBag,Coupons:Ticket,Partners:Flower2}
 const brand=<div className="brand"><Flower2/> CHERMO</div>
 const date=x=>x?new Date(x).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'—'
 const money=x=>x==null?'—':Number(x).toLocaleString('en-IN',{style:'currency',currency:'INR'})
@@ -62,7 +63,7 @@ function Panel({user,close}){
  useEffect(()=>{refresh();const id=setTimeout(()=>logout('Session ended.'),1800000);return()=>clearTimeout(id)},[])
  const active=data.templates?.filter(x=>x.isEnabled).length
  const cards=[['Templates',data.templates,'Templates',active==null?'':active+' enabled'],['Legacy orders',data.orders,'Orders','Neon'],['Automated orders',data.automated,'Orders','Latest 50 at most'],['Coupons',data.coupons,'Coupons','All campaigns']]
- const orders=[...(data.orders||[]).map(x=>({source:'Legacy',ref:x.id,title:x.templateName,amount:x.amount,status:x.status,payment:x.paymentStatus,when:x.createdAt})),...(data.automated||[]).map(x=>({source:'Automated',ref:x.gateway||'Pending',title:x.coupon||'—',amount:x.amount/100,status:x.live?'Published':x.paid?'Publishing pending':'Unpublished',payment:x.paid?'Verified':'Unverified',when:x.created_at}))].sort((a,b)=>Date.parse(b.when)-Date.parse(a.when))
+ const orders=[...(data.orders||[]).map(x=>({source:'Legacy',ref:x.id,title:x.templateName,amount:x.amount,status:x.status,payment:x.paymentStatus,when:x.createdAt})),...(data.automated||[]).map(x=>({source:'Automated',ref:x.gateway||'Pending',title:x.coupon||'—',amount:x.amount/100,status:x.live?'Published':x.paid?'Publishing pending':'Unpublished',payment:x.amount===0?'Free':x.paid?'Verified':'Unverified',when:x.created_at}))].sort((a,b)=>Date.parse(b.when)-Date.parse(a.when))
  const status=c=>c.archived?'Archived':Date.parse(c.ends_at)<=Date.now()?'Expired':c.paused?'Paused':Date.parse(c.starts_at)>Date.now()?'Scheduled':'Active'
  const names=c=>(c.templates||[]).map(id=>data.templates?.find(x=>String(x.id)===String(id))?.name||'#'+id).join(', ')
  const options={Templates:['Enabled','Disabled','Archived'],Orders:['Legacy','Automated'],Coupons:['Active','Scheduled','Expired','Paused','Archived']}
@@ -71,11 +72,11 @@ function Panel({user,close}){
  const shown=orders.filter(o=>match(o.source,o.ref,o.title,o.status,o.payment))
  const coupons=(data.coupons||[]).filter(c=>match(status(c),c.code,names(c)))
  return <><aside>{brand}<small>WORKSPACE</small>{Object.entries(sections).map(([n,Icon])=><button key={n} className={page===n?'active':''} onClick={()=>visit(n)}><Icon/>{n}</button>)}<footer>{user.fullName}</footer><button onClick={()=>logout()}><LogOut/>Sign out</button></aside>
- <main><header>Studio / {page}<span className="badge">{page==='Studio'?'Private drafts':local?'Local demo':'Management'}</span></header><section>{page==="Studio"?<Studio listed={data.templates} refreshPanel={refresh} go={()=>visit("Templates")}/>:<>
+ <main><header>Studio / {page}<span className="badge">{page==='Studio'?'Private drafts':local?'Local demo':'Management'}</span></header><section>{page==="Partners"?<Partners templates={data.templates||[]} coupons={data.coupons||[]}/>:page==="Studio"?<Studio listed={data.templates} refreshPanel={refresh} go={()=>visit("Templates")}/>:<>
  <div className="row heading"><h1>{page}</h1>{page==="Templates"&&<button className="primary" onClick={()=>visit("Studio")}>Add template · ZIP</button>}<button className="line" onClick={refresh} disabled={busy}><RefreshCw/>{busy?'Loading…':'Refresh'}</button></div>
  <p role="status">{time?'Last checked '+date(time)+' IST':'Retrieving admin records…'}</p>
  {cards.filter(([,rows])=>rows===null).map(([name])=><p role="alert" key={name}>{name} unavailable. Refresh to retry.</p>)}
- {page==='Overview'?<><div className="grid">{cards.map(([title,items,sec,detail])=><article key={title}><strong>{title}</strong><h1>{items?.length??'—'}</h1><small>{detail}</small><button onClick={()=>{visit(sec);if(sec==='Orders')filter(title.split(' ')[0])}}>View <ArrowRight/></button></article>)}</div><h2>Recent orders</h2></>:<div className="tools row">{page!=="Orders"&&<Controls key={page} kind={page.toLowerCase()} templates={data.templates||[]} refresh={refresh}/>}{['All',...options[page]].map(x=><button key={x} className={tab===x?'sel':''} onClick={()=>filter(x)}>{x}</button>)}<input type="search" placeholder={'Search '+page.toLowerCase()} value={q} onChange={e=>search(e.target.value)}/></div>}
+ {page==="Coupons"&&<Partners passes templates={data.templates||[]} coupons={data.coupons||[]}/>}{page==='Overview'?<><div className="grid">{cards.map(([title,items,sec,detail])=><article key={title}><strong>{title}</strong><h1>{items?.length??'—'}</h1><small>{detail}</small><button onClick={()=>{visit(sec);if(sec==='Orders')filter(title.split(' ')[0])}}>View <ArrowRight/></button></article>)}</div><h2>Recent orders</h2></>:<div className="tools row">{page!=="Orders"&&<Controls key={page} kind={page.toLowerCase()} templates={data.templates||[]} refresh={refresh}/>}{['All',...options[page]].map(x=><button key={x} className={tab===x?'sel':''} onClick={()=>filter(x)}>{x}</button>)}<input type="search" placeholder={'Search '+page.toLowerCase()} value={q} onChange={e=>search(e.target.value)}/></div>}
  {page==='Templates'&&<div className="row demo"><small>Website publishing · {publishing||'Checking…'}</small><button className="line" onClick={()=>{if(confirm('Request a website rebuild?'))publish('POST')}}>Retry publishing</button></div>}
  {page==='Templates'&&<Library {...{templates,refresh,money}} all={data.templates||[]} coupons={data.coupons} available={!!data.summary}/>} 
  {page==='Coupons'&&coupons.map(c=><article key={c.code}><div className="row"><h2>{c.code} · {c.percent}%</h2><span className="badge">{status(c)}</span></div><p>{c.auto_apply?'Automatic':'Code only'} · {date(c.starts_at)} – {date(c.ends_at)} IST</p><small>{names(c)}</small><Controls kind="coupons" row={c} refresh={refresh} templates={data.templates||[]}/></article>)}
