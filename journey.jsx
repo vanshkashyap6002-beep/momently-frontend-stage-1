@@ -1,5 +1,6 @@
 import {imported,customDemo,customEditor} from './custom-gift.jsx'
 import {prepare} from './browser-editions.mjs'
+import {trackGift} from './gift-funnel.mjs'
 import React,{useState,useEffect,useMemo,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ArrowRight,LockKeyhole,Copy,Eye,Plus,Check} from 'lucide-react'
@@ -104,6 +105,7 @@ function Gifts({items}){
   </section>
 }
 function Demo({shell,gift,listing}){
+  useEffect(()=>{trackGift('gift_demo')},[])
   const template=templateFor(gift)
   return <div className="experience"><div className="ribbon"><span>Try Demo {template==='the-locker'&&<b>· Code 2512</b>}</span>
     <a className="primary" href={editPath(listing||template)}>Make It Mine <ArrowRight/></a></div>

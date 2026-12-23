@@ -1,4 +1,5 @@
 import {Envelope} from './gift-motion.jsx'
+import {trackGift} from './gift-funnel.mjs'
 import React,{useState,useEffect,useRef} from 'react'
 import {Eye,LockKeyhole,Music2,Plus,X,Check} from 'lucide-react'
 import '@fontsource/dm-sans/latin-400.css'
@@ -76,6 +77,9 @@ export default function Editor({initial,shell,share}){
   const [scene,see]=useState(locker?'Locker':'Cover')
   const pending=initial.order&&!initial.order.live
   const [screen,show]=useState(pending?'checkout':'edit')
+  useEffect(()=>{
+    if(!initial.order && (screen==='edit'||screen==='preview'))trackGift(screen==='edit'?'gift_editor':'gift_review')
+  },[screen,initial.order])
   const [approved,approve]=useState(initial)
   const [sharePath,setSharePath]=useState(initial.order?.sharePath)
   const code=date.slice(8)+date.slice(5,7)

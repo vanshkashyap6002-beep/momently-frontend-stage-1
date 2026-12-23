@@ -3,6 +3,19 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const read = path => readFileSync(join('web',path), 'utf8').replaceAll('\r\n', '\n');
+// Retain catalogue copy and prices. Only known designs get a tailored search title.
+const giftIdeas = new Map([
+  ['the-locker', 'Birthday Surprise Website'],
+  ['the-little-box', 'Birthday Gift for a Best Friend'],
+  ['the-bloom', 'Romantic Gift for Her'],
+  ['the-unfolding', 'Love Letter Website'],
+  ['the-receipt-of-us', 'Personal Gift for Boyfriend'],
+  ['winter-album', 'Winter Anniversary Photo Album'],
+  ['summer-album', 'Birthday Photo Album Online'],
+  ['autumn-album-golden-hours', 'Digital Keepsake'],
+  ['house-of-us-3d', '3D Anniversary Memory Website'],
+  ['the-gift-you-almost-forgot', 'Christmas Gift']
+]);
 export function generateCatalogue(rows, out = 'web') {
 const live = out !== 'web';
 const host = 'https://www.chermo.in';
@@ -23,7 +36,9 @@ for (const t of rows) {
   <div class="template-card-media">${img}<span class="template-price">₹${price}</span></div>
   <div class="template-card-body"><h3>${escape(name)}</h3><p>${escape(t.summary)}</p></div>
 </a>`);
-  const title = escape(t.pageTitle || name + ' | CHERMO ' + (occasion === 'Christmas Edition' ? 'Christmas' : occasion));
+  const idea = giftIdeas.get(slug);
+  const targeted = name + ' | ' + idea + ' | CHERMO';
+  const title = idea && targeted.length < 60 ? escape(targeted) : escape(t.pageTitle || name + ' | CHERMO ' + (occasion === 'Christmas Edition' ? 'Christmas' : occasion));
   const meta = escape(t.meta || t.summary + ' ' + t.invite);
   const paragraphs = [];
   let count = 0;

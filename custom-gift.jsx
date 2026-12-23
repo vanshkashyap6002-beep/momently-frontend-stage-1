@@ -1,3 +1,4 @@
+import {trackGift} from './gift-funnel.mjs'
 import React,{useEffect,useRef,useState} from 'react'
 import {Frame} from './admin-studio/preview.jsx'
 import {Generated,startValues} from './admin-studio/manifest.jsx'
@@ -9,6 +10,7 @@ export const imported=s=>/^studio-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.
 const design=slug=>request('design?slug='+encodeURIComponent(slug))
 export async function customDemo(slug){
  const t=await design(slug)
+ trackGift('gift_demo')
  return <div className="experience"><div className="ribbon">Try Demo<a className="primary" href={'/edit?template='+slug}>Make It Mine</a></div>
  <Frame t={t} values={startValues(t.schema)}/></div>
 }
@@ -43,6 +45,9 @@ export async function customEditor(template,data,Share){
 function Custom({t,data,values,Share}){
  const [v,set]=useState(values),[stage,go]=useState(data.order&&!data.order.live?'checkout':'edit')
  const [status,report]=useState('Saved'),[link,done]=useState('')
+ useEffect(()=>{
+  if(!data.order && stage!=='checkout')trackGift(stage==='edit'?'gift_editor':'gift_review')
+ },[stage,data.order])
  const queue=useRef({draft:data}).current
  async function flush(){
   if(queue.active)return

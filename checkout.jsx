@@ -1,4 +1,5 @@
 import {templates,templateFor} from './server/v2/gift.mjs'
+import {trackGift,trackPurchase} from './gift-funnel.mjs'
 import React,{useEffect,useState} from 'react'
 
 export async function request(path,data){
@@ -69,19 +70,28 @@ export default function Checkout({draft,back,done}){
     }catch{setError('Cannot load pricing. Retry the offer.')}
     finally{setBusy(false)}
   }
-  useEffect(()=>{if(!order)update('')},[])
+  useEffect(()=>{
+    if(!order){
+      trackGift('begin_checkout')
+      update('')
+    }
+  },[])
   async function submit(){
     if(!free&&real&&!checking&&!order?.live&&!window.confirm('Pay '+money(order?.amount??q?.payable)+' with real money? '+(local?'This gift link works only on this computer.':'Anyone with your link can open this gift.')))return
     setBusy(true);setError('')
     try{
       const checkout=await request(checking?'status':'order',{id,rev,amount:q?.payable,code:applied,update:!!order?.live,confirmLive:real})
-      if(checkout.link)return done(checkout.link)
+      if(checkout.link){
+        if(order && !q?.trial)trackPurchase(id,order.amount,real,order.live,checkout.link)
+        return done(checkout.link)
+      }
       if(real&&checkout.amount!==(order?.amount??q?.payable))throw Error('Price changed. Reopen My Gifts to check the locked amount.')
       setLocked(true)
       if(checking){setChecking(false);return}
       const receipt=await pay(checkout)
       setChecking(true)
       const result=await request('finish',{id,...receipt})
+      if(!q?.trial)trackPurchase(id,checkout.amount,real,order?.live,result.link)
       done(result.link)
     }catch(err){setError(err.message)}
     finally{setBusy(false)}

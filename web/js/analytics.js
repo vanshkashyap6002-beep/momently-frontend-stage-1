@@ -24,9 +24,23 @@
   const id = window.CHERMO_GA4_MEASUREMENT_ID;
   if (!['chermo.in', 'www.chermo.in'].includes(location.hostname) || (!pages.includes(page) && !/^\/templates\/[a-z0-9-]+$/.test(page)) || !/^G-[A-Z0-9]+$/.test(id || '')) return;
   const key = 'chermo-analytics-consent';
+  // Ask again before expanding an earlier public-pages-only opt-in.
+  const version = 'chermo-funnel-consent-v1';
+  function source() {
+    try {
+      const ref = document.referrer && new URL(document.referrer);
+      const paid = /[?&](gclid|msclkid|utm_medium=(cpc|ppc|paid))\b/i.test(location.search);
+      if (paid || (ref && ref.origin !== location.origin)) {
+        const search = !paid && /(^|\.)(google\.(com|co\.in|in)|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/i.test(ref.hostname);
+        sessionStorage.setItem('chermo-entry', search ? 'search' : 'other');
+      }
+      return sessionStorage.getItem('chermo-entry') === 'search' ? 'search' : 'other';
+    } catch { return 'other'; }
+  }
   let active = false;
   let started = false;
-  const read = () => { try { return localStorage.getItem(key); } catch { return null; } };
+  const read = () => { try { const choice = localStorage.getItem(key);
+    return choice === 'granted' ? localStorage.getItem(version) : choice; } catch { return null; } };
   function start() {
     active = true;
     window['ga-disable-' + id] = false;
@@ -37,8 +51,8 @@
     window.gtag = gtag;
     const safeUrl = 'https://www.chermo.in' + page;
     gtag('js', new Date());
-    gtag('config', id, { send_page_view: false, page_location: safeUrl, page_referrer: '', allow_google_signals: false, allow_ad_personalization_signals: false });
-    gtag('event', 'page_view', { page_location: safeUrl, page_referrer: '', page_title: document.title });
+    gtag('config', id, { send_page_view: false, entry_channel: source(), page_location: safeUrl, page_referrer: '', allow_google_signals: false, allow_ad_personalization_signals: false });
+    gtag('event', 'page_view', { entry_channel: source(), page_location: safeUrl, page_referrer: '', page_title: document.title });
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
@@ -47,7 +61,7 @@
   const panel = document.createElement('aside');
   panel.setAttribute('aria-label', 'Analytics preferences');
   panel.className = 'container';
-  panel.innerHTML = '<p>Allow optional Google Analytics to measure public page visits and template interactions? <a href="/cookie-policy">Cookie policy</a></p><button type="button" class="btn btn-outline btn-sm" data-choice="denied">Reject analytics</button> <button type="button" class="btn btn-primary btn-sm" data-choice="granted">Allow analytics</button>';
+  panel.innerHTML = '<p>Allow optional Google Analytics to measure visits, search traffic, template use, checkout and purchases? <a href="/cookie-policy">Cookie policy</a></p><button type="button" class="btn btn-outline btn-sm" data-choice="denied">Reject analytics</button> <button type="button" class="btn btn-primary btn-sm" data-choice="granted">Allow analytics</button>';
   document.body.appendChild(panel);
   const settings = document.createElement('button');
   settings.type = 'button'; settings.className = 'btn btn-ghost btn-sm'; settings.textContent = 'Analytics preferences';
@@ -56,7 +70,9 @@
   panel.addEventListener('click', e => {
     const choice = e.target.closest('[data-choice]')?.dataset.choice;
     if (!choice) return;
-    try { localStorage.setItem(key, choice); } catch { /* Consent lasts this page only. */ }
+    try { localStorage.setItem(key, choice);
+      localStorage.setItem(version, choice);
+      if (choice === 'denied') sessionStorage.removeItem('chermo-entry'); } catch { /* Consent lasts this page only. */ }
     if (choice === 'granted') start();
     else { active = false; window['ga-disable-' + id] = true; }
     panel.hidden = true;
@@ -64,9 +80,9 @@
   panel.hidden = ['granted', 'denied'].includes(read());
   if (read() === 'granted') start();
   document.addEventListener('click', e => {
-    if (!active) return;
+    if (!active || read() === 'denied') return;
     // Only fixed event names: never include template titles, URLs, search text or form values.
-    if (e.target.closest('[data-use-template]')) window.gtag('event', 'select_item');
-    else if (e.target.closest('[data-preview-template]')) window.gtag('event', 'view_item');
+    if (e.target.closest('[data-use-template], a[href^="/studio"], a[href^="/templates/"]')) window.gtag('event', 'template_selected');
+    else if (e.target.closest('[data-preview-template]')) window.gtag('event', 'template_preview');
   });
 })();
