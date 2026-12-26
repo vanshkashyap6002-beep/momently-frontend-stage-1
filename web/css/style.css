@@ -726,3 +726,65 @@ footer:not(.footer) .occasion-directory { max-width:1100px; margin:1.5rem auto; 
 footer:not(.footer) .occasion-directory ul { display:flex; gap:.5rem 1.25rem; flex-wrap:wrap; }
 @media(min-width:901px){ .footer .footer-grid{grid-template-columns:1.6fr repeat(5,minmax(0,1fr));gap:clamp(16px,2vw,32px)} }
 @media(min-width:861px) and (max-width:1160px){.navbar .nav-links{gap:.6rem;flex-wrap:wrap}}
+
+/* Shared public-page privacy prompt */
+#chermo-consent {
+  position:fixed; z-index:10000; inset:auto auto max(16px,env(safe-area-inset-bottom)) clamp(12px,2vw,32px);
+  width:min(412px,calc(100% - 24px)); max-height:85dvh; overflow:auto;
+  padding:clamp(18px,4vw,24px); border:1px solid #ead7d1; border-radius:20px;
+  background:#fffcf8; color:#392329; box-shadow:0 10px 50px #3f101f33;
+  text-align:left; font:400 15px/1.5 var(--font-body);
+}
+#chermo-consent[hidden] {display:none}
+#chermo-consent h2 {font:600 24px/1.2 var(--font-display,Georgia,serif); color:#601929; margin:0}
+#chermo-consent p {font:inherit; color:#58464a; margin:10px 0 18px}
+#chermo-consent a {color:#781c33; text-decoration:underline; text-underline-offset:3px}
+#chermo-consent div {display:grid; grid-template-columns:1fr 1fr; gap:12px}
+#chermo-consent button {
+  padding:10px; min-height:46px; border:1px solid #781c33; border-radius:30px;
+  background:transparent; color:#781c33; font:600 15px/1.4 var(--font-body); cursor:pointer;
+}
+#chermo-consent [data-choice=granted] {background:#781c33; color:white}
+#chermo-consent button:hover {box-shadow:0 0 0 3px #781c3322}
+#analytics-settings {
+  display:block; margin:0 auto; padding:10px 0; background:transparent; border:0;
+  color:inherit; font:500 14px/1.5 var(--font-body); text-decoration:underline; text-underline-offset:4px; cursor:pointer;
+}
+.footer-bottom {flex-wrap:wrap; gap:10px 20px}
+.footer-bottom #analytics-settings {margin:0}
+#chermo-consent :focus-visible,#analytics-settings:focus-visible {outline:3px solid #b47d32; outline-offset:2px}
+
+/* Catalogue and Studio directory */
+footer.footer.site-directory {display:block; background:#2a1a1b; color:#ebdcd6; padding:48px 0 24px; text-align:left}
+.site-directory .footer-grid {margin-bottom:28px}
+.site-directory .footer-col h5,.site-directory .wordmark {color:#f0c9cf}
+.site-directory .footer-col ul {list-style:none; padding:0; margin:0}
+.site-directory a:not(.wordmark),.site-directory .brand-social {color:#ebdcd6}
+.site-directory a:hover {color:white; text-decoration:underline; text-underline-offset:4px}
+.site-directory .footer-tagline,.site-directory .footer-bottom,.site-directory .footer-origin {color:#d9c5c0}
+.site-directory .footer-bottom {border-color:#ffffff29; padding-top:16px}
+.site-directory .footer-origin {padding:8px 0; text-align:left}
+@media(max-width:1000px) {
+  footer.site-directory .footer-grid {grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px 16px}
+  .site-directory .footer-bottom {align-items:flex-start; text-align:left; flex-direction:column; gap:6px}
+}
+@media(max-width:720px) {
+  footer.site-directory .footer-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .site-directory .footer-grid>div:first-child {grid-column:1/-1}
+  .site-directory .footer-col h5 {margin-bottom:10px}
+  .site-directory .footer-col li {margin-bottom:6px}
+}
+
+@media(max-width:860px) {
+  .marketplace .nav-actions {gap:4px}
+  .marketplace .nav-actions>.btn-primary {display:none}
+  .marketplace .nav-actions .btn {padding-inline:8px}
+  .marketplace .nav-toggle {width:44px; height:44px; flex:none}
+}
+@media(max-width:480px) {
+  .marketplace .nav-actions>[data-auth-slot] {display:none}
+}
+@media(max-width:720px) {
+  .site-directory .occasion-directory {grid-column:1/-1}
+  .site-directory .occasion-directory ul {display:grid; grid-template-columns:1fr 1fr; column-gap:16px}
+}

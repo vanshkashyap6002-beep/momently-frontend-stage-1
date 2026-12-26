@@ -59,14 +59,37 @@
     document.head.appendChild(script);
   }
   const panel = document.createElement('aside');
-  panel.setAttribute('aria-label', 'Analytics preferences');
-  panel.className = 'container';
-  panel.innerHTML = '<p>Allow optional Google Analytics to measure visits, search traffic, template use, checkout and purchases? <a href="/cookie-policy">Cookie policy</a></p><button type="button" class="btn btn-outline btn-sm" data-choice="denied">Reject analytics</button> <button type="button" class="btn btn-primary btn-sm" data-choice="granted">Allow analytics</button>';
+  panel.id = 'chermo-consent';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-labelledby', 'consent-title');
+  panel.setAttribute('aria-describedby', 'consent-copy');
+  panel.innerHTML = `
+    <h2 id="consent-title">Your privacy, your choice</h2>
+    <p id="consent-copy">Can we use Google Analytics to understand visits, template views and purchases? You can change your choice anytime. <a href="/cookie-policy">Cookie policy</a></p>
+    <div><button type="button" data-choice="denied">Reject</button>
+    <button type="button" data-choice="granted">Accept</button></div>`;
   document.body.appendChild(panel);
   const settings = document.createElement('button');
-  settings.type = 'button'; settings.className = 'btn btn-ghost btn-sm'; settings.textContent = 'Analytics preferences';
-  settings.onclick = () => { panel.hidden = false; panel.querySelector('button').focus(); };
-  document.body.appendChild(settings);
+  settings.type = 'button';
+  settings.id = 'analytics-settings';
+  settings.textContent = 'Analytics preferences';
+  settings.setAttribute('aria-haspopup', 'dialog');
+  let reopened = false;
+  settings.onclick = () => {
+    reopened = true;
+    panel.hidden = false;
+    panel.querySelector('button').focus({preventScroll:true});
+  };
+  const footer = document.querySelector?.('footer');
+  (footer?.querySelector('.footer-bottom') || footer || document.body).appendChild(settings);
+  function dismiss() {
+    panel.hidden = true;
+    if (reopened) settings.focus();
+    reopened = false;
+  }
+  panel.addEventListener('keydown', e => {
+    if (e.key === 'Escape') dismiss();
+  });
   panel.addEventListener('click', e => {
     const choice = e.target.closest('[data-choice]')?.dataset.choice;
     if (!choice) return;
@@ -75,7 +98,7 @@
       if (choice === 'denied') sessionStorage.removeItem('chermo-entry'); } catch { /* Consent lasts this page only. */ }
     if (choice === 'granted') start();
     else { active = false; window['ga-disable-' + id] = true; }
-    panel.hidden = true;
+    dismiss();
   });
   panel.hidden = ['granted', 'denied'].includes(read());
   if (read() === 'granted') start();
