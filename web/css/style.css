@@ -744,7 +744,8 @@ footer:not(.footer) .occasion-directory ul { display:flex; gap:.5rem 1.25rem; fl
   padding:10px; min-height:46px; border:1px solid #781c33; border-radius:30px;
   background:transparent; color:#781c33; font:600 15px/1.4 var(--font-body); cursor:pointer;
 }
-#chermo-consent [data-choice=granted] {background:#781c33; color:white}
+#chermo-consent button[aria-pressed=true] {background:#781c33; color:white}
+#chermo-consent button[data-dismiss] {min-height:36px; padding:6px 20px}
 #chermo-consent button:hover {box-shadow:0 0 0 3px #781c3322}
 #analytics-settings {
   display:block; margin:0 auto; padding:10px 0; background:transparent; border:0;
