@@ -6,11 +6,14 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../web');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const catalogue = JSON.parse(read('data/templates.json'));
+const blogArticles = fs.readdirSync(path.join(root, 'blog'), { withFileTypes: true })
+  .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, 'blog', entry.name, 'index.html')))
+  .map(entry => 'blog/' + entry.name).sort();
 const corePages = ['index.html', 'templates.html', 'privacy-policy.html', 'terms.html', 'refund-policy.html', 'cookie-policy.html'];
 const publicPages = [...corePages, 'about.html', 'contact.html', 'anniversary-memory-page.html',
   'birthday-memory-page.html', 'proposal-page.html', 'best-friend-memory-page.html',
   'updates/index.html', 'memory-studio/index.html', 'blog/index.html',
-  'blog/make-a-personalised-digital-gift/index.html', 'blog/personalised-christmas-gift-ideas-india/index.html',
+  ...blogArticles.map(route => route + '/index.html'),
   ...catalogue.map(t => 'templates/' + t.slug + '/index.html')];
 function publicPath(page) {
   if (page === 'index.html') return '/';
@@ -19,7 +22,7 @@ function publicPath(page) {
 }
 test('public metadata and sitemap agree on www host and existing pages', () => {
   const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-  const landingPages = ['blog/personalised-christmas-gift-ideas-india','blog','memory-studio/camera','memory-studio/collage','memory-studio/photobooth','updates', 'memory-studio', 'blog/make-a-personalised-digital-gift'];
+  const landingPages = ['blog','memory-studio/camera','memory-studio/collage','memory-studio/photobooth','updates','memory-studio', ...blogArticles];
   const guides = ["about", "contact", "anniversary-memory-page", "proposal-page", "birthday-memory-page", "best-friend-memory-page"];
   for (const route of guides) {
     const url = "https://www.chermo.in/" + route;
@@ -141,7 +144,7 @@ test('six visible FAQ answers match structured data in reading order', () => {
 
 test('all sitemap entries have the production origin and a modification date', () => {
   const entries = [...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)];
-  assert.equal(entries.length, 20 + catalogue.length);
+  assert.equal(entries.length, 18 + blogArticles.length + catalogue.length);
   for (const [, entry] of entries) {
     assert.equal(new URL(entry.match(/<loc>(.*?)<\/loc>/)[1]).origin, 'https://www.chermo.in');
     assert.match(entry, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
@@ -221,9 +224,13 @@ test('directory aliases redirect once and public navigation uses clean URLs', ()
     assert.ok(redirects.some(r => r.source === '/'+p+'.html' && r.destination === '/'+p && r.permanent));
   }
   for (const page of publicPages) assert.doesNotMatch(read(page), /\/(about|contact)\.html/);
-  for (const slug of ['blog','blog/make-a-personalised-digital-gift','blog/personalised-christmas-gift-ideas-india','memory-studio','memory-studio/camera','memory-studio/collage','memory-studio/photobooth','memory-studio/editor','memory-studio/preview']) {
+  for (const slug of ['blog',...blogArticles,'memory-studio','memory-studio/camera','memory-studio/collage','memory-studio/photobooth','memory-studio/editor','memory-studio/preview']) {
     assert.ok(redirects.some(r => r.source === '/'+slug && r.destination === '/'+slug+'/' && r.permanent));
     assert.ok(!redirects.some(r => r.source === '/'+slug+'/'));
+  }
+  for (const route of blogArticles) {
+    assert.ok(redirects.some(r => r.source === '/' + route + '/index.html' && r.destination === '/' + route + '/' && r.permanent), route);
+    assert.ok(read('blog/index.html').includes('href="/' + route + '/"'), route);
   }
   assert.ok(read('js/season.js').includes('/blog/personalised-christmas-gift-ideas-india/'));
   assert.match(read('robots.txt'), /^Allow: \/$/m);

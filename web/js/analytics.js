@@ -18,7 +18,10 @@
   "/best-friend-memory-page",
   "/blog/make-a-personalised-digital-gift/",
   "/blog/",
-  "/blog/personalised-christmas-gift-ideas-india/"
+  "/blog/personalised-christmas-gift-ideas-india/",
+  "/blog/how-to-make-a-birthday-website/",
+  "/blog/romantic-gifts-for-girlfriend/",
+  "/blog/birthday-gifts-for-best-friend/"
 ];
   const page = location.pathname === '/index.html' ? '/' : location.pathname.replace(/\.html$/, '');
   const id = window.CHERMO_GA4_MEASUREMENT_ID;

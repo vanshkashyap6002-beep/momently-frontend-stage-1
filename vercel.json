@@ -324,6 +324,36 @@
       "permanent": true
     },
     {
+      "source": "/blog/how-to-make-a-birthday-website",
+      "destination": "/blog/how-to-make-a-birthday-website/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-make-a-birthday-website/index.html",
+      "destination": "/blog/how-to-make-a-birthday-website/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/romantic-gifts-for-girlfriend",
+      "destination": "/blog/romantic-gifts-for-girlfriend/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/romantic-gifts-for-girlfriend/index.html",
+      "destination": "/blog/romantic-gifts-for-girlfriend/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/birthday-gifts-for-best-friend",
+      "destination": "/blog/birthday-gifts-for-best-friend/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/birthday-gifts-for-best-friend/index.html",
+      "destination": "/blog/birthday-gifts-for-best-friend/",
+      "permanent": true
+    },
+    {
       "source": "/memory-studio/editor",
       "destination": "/memory-studio/editor/",
       "permanent": true
