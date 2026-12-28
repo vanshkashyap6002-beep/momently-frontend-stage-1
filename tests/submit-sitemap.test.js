@@ -48,6 +48,11 @@ test('signs a short-lived assertion and submits only the production sitemap to S
       assert.equal(JSON.parse(Buffer.from(body,'base64url')).iss,credentials.client_email);
       return Response.json({access_token:'mock-token'});
     }
+    if (url === 'https://www.googleapis.com/webmasters/v3/sites') {
+      assert.equal(options.method,'GET');
+      assert.equal(options.headers.Authorization,'Bearer mock-token');
+      return Response.json({siteEntry:[{siteUrl:'sc-domain:chermo.in',permissionLevel:'siteFullUser'}]});
+    }
     assert.equal(decodeURIComponent(url),'https://www.googleapis.com/webmasters/v3/sites/sc-domain:chermo.in/sitemaps/https://www.chermo.in/sitemap.xml');
     assert.equal(options.method,'PUT');
     assert.equal(options.headers.Authorization,'Bearer mock-token');
@@ -57,4 +62,46 @@ test('signs a short-lived assertion and submits only the production sitemap to S
   await submit(credentials,request);
   await assert.rejects(submit(credentials,request), /403/);
   assert.equal(sent,2);
+});
+
+test('uses verified canonical prefix if domain permission is missing; never submits another property', async () => {
+  const { submit,authorizedProperties } = await api;
+  const {privateKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+  const credentials={client_email:'test@example.com',private_key:privateKey};
+  const entries=[{siteUrl:'sc-domain:chermo.in',permissionLevel:'siteRestrictedUser'},
+    {siteUrl:'https://www.chermo.in/',permissionLevel:'siteFullUser'},
+    {siteUrl:'sc-domain:other.example',permissionLevel:'siteOwner'}];
+  assert.deepEqual(authorizedProperties(entries),['https://www.chermo.in/']);
+  let requests=0;
+  const request=async(url,options)=>{
+    if(url==='https://oauth2.googleapis.com/token')return Response.json({access_token:'mock-token'});
+    if(url==='https://www.googleapis.com/webmasters/v3/sites')return Response.json({siteEntry:entries});
+    requests++;
+    assert.equal(decodeURIComponent(url),'https://www.googleapis.com/webmasters/v3/sites/https://www.chermo.in//sitemaps/https://www.chermo.in/sitemap.xml');
+    assert.equal(options.method,'PUT');
+    return new Response(null,{status:204});
+  };
+  assert.equal(await submit(credentials,request),'https://www.chermo.in/');
+  assert.equal(requests,1);
+  entries.splice(1,1);
+  await assert.rejects(submit(credentials,request),/lacks owner\/full access/);
+  assert.equal(requests,1);
+});
+
+test('falls back from denied domain only to an explicitly authorized www prefix', async()=>{
+  const {submit}=await api;
+  const {privateKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+  const target=[];
+  const request=async(url,opts)=>{
+    if(url==='https://oauth2.googleapis.com/token')return Response.json({access_token:'mock-token'});
+    if(url==='https://www.googleapis.com/webmasters/v3/sites')return Response.json({siteEntry:[
+      {siteUrl:'sc-domain:chermo.in',permissionLevel:'siteOwner'},
+      {siteUrl:'https://www.chermo.in/',permissionLevel:'siteFullUser'}]});
+    target.push(decodeURIComponent(url));
+    return target.length === 1 ? Response.json({error:{status:'PERMISSION_DENIED',message:'private-data'}},{status:403}) : new Response(null,{status:204});
+  };
+  assert.equal(await submit({client_email:'test@example.com',private_key:privateKey},request),'https://www.chermo.in/');
+  assert.equal(target.length,2);
+  assert.match(target[0],/sc-domain:chermo\.in\/sitemaps/);
+  assert.match(target[1],/https:\/\/www\.chermo\.in\/\/sitemaps/);
 });

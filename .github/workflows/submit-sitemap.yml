@@ -24,3 +24,17 @@ jobs:
         env:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
         run: node scripts/submit-sitemap.mjs
+
+  indexnow:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Notify IndexNow after the production release
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: node scripts/submit-indexnow.mjs

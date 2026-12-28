@@ -4,8 +4,9 @@ import { pathToFileURL } from 'node:url';
 
 const sitemap = 'https://www.chermo.in/sitemap.xml';
 const tokenUrl = 'https://oauth2.googleapis.com/token';
-const endpoint = 'https://www.googleapis.com/webmasters/v3/sites/' +
-  encodeURIComponent('sc-domain:chermo.in') + '/sitemaps/' + encodeURIComponent(sitemap);
+const sitesEndpoint = 'https://www.googleapis.com/webmasters/v3/sites';
+const candidates = ['sc-domain:chermo.in', 'https://www.chermo.in/'];
+const submissionEndpoint = property => sitesEndpoint + '/' + encodeURIComponent(property) + '/sitemaps/' + encodeURIComponent(sitemap);
 const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
 const options = () => ({ redirect: 'error', signal: AbortSignal.timeout(10000) });
 
@@ -41,7 +42,7 @@ export function parseCredentials(raw) {
   return { client_email: account.client_email.trim(), private_key: key };
 }
 
-export async function waitForRelease(sha, request = fetch, wait = sleep, attempts = 40) {
+export async function readLiveSitemap(sha, request = fetch, wait = sleep, attempts = 40) {
   if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('Invalid GitHub commit SHA');
   for (let i = 0; i < attempts; i++) {
     let xml = '';
@@ -56,11 +57,32 @@ export async function waitForRelease(sha, request = fetch, wait = sleep, attempt
           urls.some(url => !url.startsWith('https://www.chermo.in/'))) {
         throw Error('Production sitemap failed validation');
       }
-      return urls.length;
+      return urls;
     }
     if (i < attempts - 1) await wait(10000);
   }
   throw Error('Release not live. Check Vercel production deployment and VERCEL_GIT_COMMIT_SHA.');
+}
+
+export async function waitForRelease(sha, request = fetch, wait = sleep, attempts = 40) {
+  return (await readLiveSitemap(sha, request, wait, attempts)).length;
+}
+
+// Report safe machine-readable error reasons only, not Google responses or account data.
+async function safeReason(response) {
+  try {
+    const body = await response.json();
+    const reasons = [body.error?.status, ...((body.error?.errors || []).map(x=>x.reason)),
+      ...((body.error?.details || []).map(x=>x.reason))];
+    const known = new Set(['PERMISSION_DENIED','UNAUTHENTICATED','RESOURCE_EXHAUSTED','ACCESS_TOKEN_SCOPE_INSUFFICIENT',
+      'SERVICE_DISABLED','accessNotConfigured','insufficientPermissions','forbidden','rateLimitExceeded','quotaExceeded']);
+    return [...new Set(reasons.filter(r => known.has(r)))].join(', ');
+  } catch { return ''; }
+}
+
+export function authorizedProperties(entries) {
+  return candidates.filter(siteUrl => entries.some(e => e.siteUrl === siteUrl &&
+    ['siteOwner','siteFullUser'].includes(e.permissionLevel)));
 }
 
 export async function submit(credentials, request = fetch) {
@@ -77,18 +99,34 @@ export async function submit(credentials, request = fetch) {
   if (!auth.ok) throw Error('Google authentication failed (HTTP ' + auth.status + ')');
   const { access_token } = await auth.json();
   if (!access_token) throw Error('No Google access token returned');
-  const response = await request(endpoint, {
-    ...options(), method:'PUT', headers:{ Authorization:'Bearer ' + access_token }
-  });
-  if (!response.ok) throw Error('Sitemap submission failed (HTTP ' + response.status + '). Check API access and Search Console permissions.');
+  const headers = { Authorization:'Bearer ' + access_token };
+  const properties = await request(sitesEndpoint, { ...options(), method:'GET', headers });
+  if (!properties.ok) {
+    const reason = await safeReason(properties);
+    throw Error('Search Console property access check failed (HTTP ' + properties.status + (reason ? '; ' + reason : '') + '). Check the API and authorization.');
+  }
+  const {siteEntry = []} = await properties.json();
+  if (!Array.isArray(siteEntry)) throw Error('Invalid Search Console property list.');
+  const allowed = authorizedProperties(siteEntry);
+  if (!allowed.length) throw Error('Google service account lacks owner/full access to sc-domain:chermo.in or https://www.chermo.in/. Grant the existing service account full access in the appropriate Search Console property.');
+  let failure = '';
+  for (const property of allowed) {
+    const response = await request(submissionEndpoint(property), { ...options(), method:'PUT', headers });
+    if (response.ok) return property;
+    const reason = await safeReason(response);
+    failure = 'Sitemap submission failed for ' + property + ' (HTTP ' + response.status + (reason ? '; ' + reason : '') + ').';
+    // Try the verified canonical URL-prefix property only when domain access is denied.
+    if (response.status !== 403) break;
+  }
+  throw Error(failure + ' Check API access and Search Console permissions.');
 }
 
 async function main() {
   const credentials = parseCredentials(process.env.GSC_SERVICE_ACCOUNT_JSON);
   console.log('Waiting for the pushed commit on www.chermo.in…');
   const count = await waitForRelease(process.env.GITHUB_SHA);
-  await submit(credentials);
-  console.log('Google accepted the production sitemap (' + count + ' URLs). Indexing is pending Google review.');
+  const property = await submit(credentials);
+  console.log('Google accepted the production sitemap for ' + property + ' (' + count + ' URLs). Indexing is pending Google review.');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
