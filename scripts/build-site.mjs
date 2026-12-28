@@ -102,7 +102,7 @@ export function build(raw, out = 'public-dist') {
   mkdirSync(out);
   const pages = readdirSync('web').filter(name => name.endsWith('.html'));
   for (const name of [...pages,'admin','assets','blog','css','js','memory','memory-studio','updates',
-      'favicon.ico','robots.txt','llms.txt']) cpSync(join('web',name), join(out,name),{recursive:true});
+      'favicon.ico','robots.txt','llms.txt','df4b33411fd05a6c9b4830565b8c440d.txt']) cpSync(join('web',name), join(out,name),{recursive:true});
   generateCatalogue(rows, out);
   // Let the main-branch workflow verify this exact build on the production domain.
   const commit = process.env.VERCEL_GIT_COMMIT_SHA;
