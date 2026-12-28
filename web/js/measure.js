@@ -16,7 +16,8 @@
   window.addEventListener('message', ({source, origin, data}) => {
     if (source !== parent || origin !== location.origin || !allowed() || !data) return;
     const {event, transaction, amount} = data;
-    const params = {entry_channel:sessionStorage.getItem('chermo-entry') === 'search' ? 'search' : 'other'};
+    const entry = sessionStorage.getItem('chermo-entry');
+    const params = {entry_channel:['search','meta_paid','meta_organic','creator','qa_meta'].includes(entry) ? entry : 'other'};
     if (event === 'purchase') {
       if (!/^[a-f0-9]{32}$/.test(transaction) || !Number.isSafeInteger(amount) || amount <= 0) return;
       params.transaction_id = transaction;

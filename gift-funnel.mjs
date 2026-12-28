@@ -1,6 +1,23 @@
 // A blank, no-referrer document keeps the tag off editor, auth and gift pages.
 let frame
+let metaDemoLoading = false
+function trackMetaDemo() {
+  // Only the rendered public sample triggers this; never load Meta on an editor, checkout or gift link.
+  try {
+    if(location.hostname!=='www.chermo.in'||!['/studio','/studio.html'].includes(location.pathname)||
+       localStorage.getItem('chermo-meta-measurement-v1')!=='granted')return
+    if(window.chermoMeta){window.chermoMeta.demoStarted();return}
+    if(metaDemoLoading)return
+    metaDemoLoading=true
+    const script=document.createElement('script')
+    script.src='/js/meta-pixel.js'
+    script.onload=()=>window.chermoMeta?.demoStarted()
+    script.onerror=()=>{metaDemoLoading=false}
+    document.head.appendChild(script)
+  }catch{/* Optional; never interrupt the sample. */}
+}
 export function trackGift(event,details={}) {
+  if(event==='gift_demo')trackMetaDemo()
   try {
     if(location.hostname!=='www.chermo.in'||localStorage.getItem('chermo-analytics-consent')!=='granted'||
        localStorage.getItem('chermo-funnel-consent-v1')!=='granted')return
